@@ -1,0 +1,52 @@
+const assert = require("node:assert/strict");
+const { test } = require("node:test");
+const m = require("../calc.js");
+
+const sample = { unit: "cm", gaugeSt: 17, gaugeRows: 12, cuff: 52, arm: 60, length: 45,
+  armEase: 0, cuffEase: 0, multiple: 6, extra: 2, seam: 0, direction: "bottom", construction: "round" };
+
+test("critique's raw counts, repeat alternatives and eight +2 rows", () => {
+  const p = m.calculate(sample);
+  assert.equal(p.cuffRaw.toFixed(1), "88.4");
+  assert.deepEqual(m.repeatOptions(p.cuffRaw, 6, 2), { lower: 86, upper: 92 });
+  assert.equal((86 / p.stRate).toFixed(1), "50.6");
+  assert.equal((92 / p.stRate).toFixed(1), "54.1");
+  assert.equal(p.start, 86);
+  assert.equal(p.finish, 104);
+  const s = m.schedule(86, 102, 0, 54);
+  assert.equal(s.steps.length, 8);
+  assert.ok(s.steps.every((step, index) => step.delta === 2 && step.stitches === 88 + index * 2));
+});
+
+test("top-down flats reverse the shaping and add seam separately from the repeat", () => {
+  const p = m.calculate({ ...sample, direction: "top", construction: "flat", seam: 2 });
+  assert.equal(p.start, 106);
+  assert.equal(p.finish, 88);
+  assert.ok(p.steps.every(step => step.delta === -2));
+  assert.ok(p.steps.at(-1).row <= p.totalRows - 3);
+  assert.equal(m.stitchesAt(p, p.totalRows), p.finish);
+});
+
+test("odd repeats select a compatible pair, exact and minimum repeats are handled", () => {
+  assert.equal((m.fitPair(26, 29, 3, 2).arm - m.fitPair(26, 29, 3, 2).cuff) % 2, 0);
+  assert.deepEqual(m.repeatOptions(26, 3, 2), { lower: 26, upper: 26 });
+  assert.deepEqual(m.repeatOptions(2, 6, 4), { lower: null, upper: 4 });
+});
+
+test("inch gauge uses four inches and flags infeasible or dense schedules", () => {
+  assert.equal(m.calculate({ ...sample, unit: "in", cuff: 8, arm: 14, length: 17 }).totalRows, 51);
+  assert.throws(() => m.schedule(20, 50, 0, 4), /enough rows/);
+  assert.equal(m.schedule(20, 28, 0, 5).dense, true);
+});
+
+test("first checkpoint precedes other checks; revision preserves rows already worked", () => {
+  const p = m.calculate(sample);
+  const [first, halfway, last] = m.checkpoints(p);
+  assert.ok(first.row < halfway.row && halfway.row < last.row);
+  const changed = m.recalculate(p, sample, first.row, 26, 6);
+  assert.equal(m.stitchesAt(changed, first.row), m.stitchesAt(p, first.row));
+  assert.equal(changed.totalRows, 45);
+  assert.equal((changed.finish - sample.extra) % sample.multiple, 0);
+  assert.equal(changed.steps.at(-1).stitches, changed.finish);
+  assert.throws(() => m.recalculate(p, sample, p.totalRows, 26, 6), /remaining plan/);
+});
