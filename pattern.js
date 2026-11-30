@@ -48,14 +48,16 @@
       if (gauge[2]) out.gaugeRows = Number((value(gauge[2]) * factor).toFixed(3));
     }
     for (const [key, label] of [["cuff", "cuff|wrist"], ["arm", "upper[ -]arm|armhole"], ["length", "sleeve length|length"]]) {
-      const prefix = "\\b(?:" + label + ")\\s*(?:circumference)?\\s*[:=–-]?\\s*(?=[(\\d¼½¾])";
+      const prefix = "\\b(?:" + label + ")\\s*(?:circumference|width|measures|around)?\\s*[:=–-]?\\s*(?=[(\\d¼½¾])";
       const line = source.match(new RegExp(prefix + "([^;\\n]+)", "i"))?.[1]
         .split(/(?:\.\s|,\s(?=[a-z])|\b(?:cuff|wrist|upper[ -]arm|armhole|(?:sleeve )?length|total|repeat)\s*:)/i)[0];
       if (!line) continue;
       const measure = line.match(new RegExp(number + "\\s*" + unit, "i"));
       const range = new RegExp(number + "(?:\\s*" + unit + ")?\\s*(?:[-–—]|\\bto\\b)\\s*" + number + "\\s*" + unit, "i").test(line);
       if (range) ranges.push(key);
-      if (measure && !range && !/\b(?:flat|across|diameter)\b/i.test(line)) {
+      const dimension = key === "length" || measure?.index === 0 || /\b(?:circumference|around|width|measures)\b/i.test(line);
+      if (measure && dimension && !range && !/\b(?:flat|across|diameter)\b/i.test(line) &&
+          (key === "length" || !/\b(?:worked|for|deep|long|depth)\b/i.test(line))) {
         const measuredUnit = asUnit(measure[2]);
         out.unit ??= measuredUnit;
         out[key] = Number((value(measure[1]) * units[measuredUnit].cm / units[out.unit].cm).toFixed(3));

@@ -14,6 +14,9 @@ test("pattern reader extracts labelled sleeve values and converts the swatch", (
   assert.deepEqual(pattern.extract("Gauge: 16 stitches per 4 inches; Cuff: 20.32 cm\nWork 8 rounds"), { unit: "in", gaugeSt: 16, cuff: 8 });
   assert.deepEqual(pattern.extract("Repeat the border as set."), {});
   assert.deepEqual(pattern.extract("Cuff flat width: 12 cm; Armhole: 24 cm across"), {});
+  assert.deepEqual(pattern.extract("Cuff: 34 sts worked for 5 cm; Armhole: 19 cm deep"), { cuffSts: 34 });
+  assert.deepEqual(pattern.extract("Cuff measures 20 cm around; Armhole circumference: 38 cm"),
+    { unit: "cm", cuff: 20, arm: 38 });
 });
 
 test("pattern reader keeps fractions and decimal commas but skips size ranges", () => {
