@@ -397,7 +397,9 @@ $("#recalculate").addEventListener("click", () => {
     const row = rows;
     const plan = math.recalculate(current.plan, input, row, width, e.workedLength.valueAsNumber);
     const revised = fitTargets(plan);
-    current.checks = checks.map((check, i) => check.row <= row || current.reported.includes(check.number) ? check : {
+    if (checks[2].row !== revised[2].row) current.reported = current.reported.filter(number => number !== 3);
+    current.checks = checks.map((check, i) => check.number === 3 ? revised[i]
+      : check.row <= row || current.reported.includes(check.number) ? check : {
       ...revised[i],
       row: Math.max(row + 1, revised[i].row),
       width: (math.stitchesAt(plan, Math.max(row + 1, revised[i].row)) - plan.seam) / (2 * plan.stRate),

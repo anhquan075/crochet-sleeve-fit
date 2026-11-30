@@ -95,8 +95,8 @@
   }
 
   function recalculate(plan, input, row, laidFlat, workedLength) {
-    if (!Number.isInteger(row) || row < 1 || row >= plan.totalRows || !(laidFlat > 0) || !(workedLength > 0 && workedLength < input.length)) {
-      throw new Error("For a remaining plan, enter completed rows before the last row and a worked length shorter than the target sleeve length.");
+    if (!Number.isInteger(row) || row < 1 || row > plan.totalRows || !(laidFlat > 0) || !(workedLength > 0 && workedLength < input.length)) {
+      throw new Error("For a remaining plan, enter completed rows through the last planned row and a worked length shorter than the target sleeve length.");
     }
     const startNow = stitchesAt(plan, row);
     const stRate = (startNow - plan.seam) / (2 * laidFlat);

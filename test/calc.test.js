@@ -48,5 +48,14 @@ test("first checkpoint precedes other checks; revision preserves rows already wo
   assert.equal(changed.totalRows, 45);
   assert.equal((changed.finish - sample.extra) % sample.multiple, 0);
   assert.equal(changed.steps.at(-1).stitches, changed.finish);
-  assert.throws(() => m.recalculate(p, sample, p.totalRows, 26, 6), /remaining plan/);
+  assert.throws(() => m.recalculate(p, sample, p.totalRows + 1, 26, 6), /remaining plan/);
+});
+
+test("a sleeve that is still short at the last planned row can be extended", () => {
+  const p = m.calculate(sample);
+  const changed = m.recalculate(p, sample, p.totalRows, p.finish / (2 * p.stRate), sample.length - 1);
+  assert.ok(changed.totalRows > p.totalRows);
+  assert.deepEqual(changed.steps, p.steps);
+  assert.equal(changed.finish, p.finish);
+  assert.equal(m.checkpoints(changed).at(-1).row, changed.totalRows);
 });
