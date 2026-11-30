@@ -24,20 +24,45 @@
         <span class="brand-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-loop"/></svg></span>
         Sleeve Fit Lab
       </a>
-      <nav aria-label="Page sections"><a href="#how">How it works</a><a href="#planner">The planner</a></nav>
+      <nav aria-label="Page sections"><a href="#how">Try the demo</a><a href="#planner">The planner</a></nav>
     </div>
   </header>
   <main>
-    <section class="hero" aria-labelledby="hero-title" data-enter>
-      <div class="wrap hero-layout">
-        <div class="hero-copy">
-          <h1 id="hero-title">Calculate your crochet sleeve.</h1>
-          <p class="intro">Enter your swatch and measurements. Get stitches for every row of a drop-shoulder sleeve.</p>
-          <a class="button" id="demo-transfer" href="#planner">Use my real numbers <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></a>
-          <p class="scope chip">Free · 18+ · No pattern upload</p>
+    <section class="hero story" aria-labelledby="hero-title" data-enter>
+      <div class="wrap story-layout hero-layout">
+        <div class="story-copy">
+          <p class="story-index">01 / The problem</p>
+          <h1 id="hero-title">Same crochet pattern. Wrong sleeve fit.</h1>
+          <a class="story-next" href="#how">See how to resize it <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></a>
+        </div>
+        <div class="story-frame fit-frame" data-visual>
+          <svg class="story-art" viewBox="0 0 520 460" role="img" aria-labelledby="fit-problem-title">
+            <title id="fit-problem-title">Two crocheted sleeves: one pinches at the upper arm and one hangs loose at the wrist</title>
+            <defs>
+              <pattern id="story-texture" width="14" height="12" patternUnits="userSpaceOnUse">
+                <rect width="14" height="12" fill="var(--clay)"/>
+                <path d="M0 4Q3.5 11 7 4Q10.5-3 14 4M0 10Q3.5 3 7 10Q10.5 17 14 10" fill="none" stroke="var(--accent-dark)" stroke-opacity=".42" stroke-width="1.3"/>
+              </pattern>
+            </defs>
+            <path class="story-arm" d="M113 80Q94 109 110 169L135 303l-9 30q-4 22 16 21l25-9 8-40 16-154q9-46-5-69zM316 80q-14 31-4 89l28 134-9 33q-1 18 17 18l24-9 7-40 15-147q8-47-4-78z"/>
+            <path class="story-yarn" d="M104 108q48 16 90 0l-16 71-8 127q-20 6-37 0l-10-116zM304 108q50 16 98 0l7 199q-55 18-105 0l10-117z"/>
+            <path class="story-seam" d="M109 130q45 14 80 0m-57 157q19 7 39 0m135-158q46 15 97 0m-98 161q52 16 103 0"/>
+            <path class="story-pointer" d="M63 181h48m-9-8 9 8-9 8m133-8h-44m8-8-8 8 8 8m92 102h35m-8-8 8 8-8 8m110-8h-38m8-8-8 8 8 8"/>
+            <text x="150" y="402" text-anchor="middle">Too tight</text>
+            <text x="356" y="402" text-anchor="middle">Too loose</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="story story-soft" id="how" aria-labelledby="measure-title">
+      <div class="wrap story-layout">
+        <div class="story-copy">
+          <p class="story-index">02 / Measure</p>
+          <h2 id="measure-title">Start with your swatch and arm.</h2>
         </div>
         <div class="draft-board" id="sleeve-demo" aria-labelledby="demo-title" data-visual>
-          <h2 id="demo-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-sleeve"/></svg> Try the sleeve demo</h2>
+          <h3 id="demo-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-swatch"/></svg> Try the sleeve demo</h3>
           <div class="demo-inputs">
             <label for="demo-gauge">Gauge <span aria-hidden="true"><b id="demo-gauge-value">17</b> sts/10 cm</span></label>
             <input id="demo-gauge" type="range" min="12" max="24" value="17" aria-describedby="demo-assumptions">
@@ -76,14 +101,64 @@
       </div>
     </section>
 
-    <section id="how" class="how" aria-labelledby="how-title" data-screen="free">
-      <div class="wrap">
-        <h2 id="how-title">How it works</h2>
-        <ol class="workflow" role="list">
-          <li><span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-swatch"/></svg></span> Enter your swatch and measurements.</li>
-          <li><span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-sleeve"/></svg></span> Follow your stitch counts row by row.</li>
-          <li><span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-fit"/></svg></span> Check the fit three times.</li>
-        </ol>
+    <section class="story" aria-labelledby="counts-title">
+      <div class="wrap story-layout story-reverse">
+        <div class="story-copy">
+          <p class="story-index">03 / Get the plan</p>
+          <h2 id="counts-title">Know the stitch count for every row.</h2>
+        </div>
+        <div class="story-frame row-frame" data-visual>
+          <table class="story-rows">
+            <caption><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-sleeve"/></svg> Demo plan · first 5 rounds</caption>
+            <thead><tr><th scope="col">Round</th><th scope="col">Stitches</th></tr></thead>
+            <tbody id="story-counts"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="story story-soft" aria-labelledby="try-title">
+      <div class="wrap story-layout">
+        <div class="story-copy">
+          <p class="story-index">04 / Try it on</p>
+          <h2 id="try-title">Check the fit three times as you crochet.</h2>
+        </div>
+        <div class="story-frame checkpoint-frame" data-visual>
+          <svg class="story-art" viewBox="0 0 520 270" aria-hidden="true" focusable="false">
+            <path class="story-yarn" d="M43 106Q246 91 477 36v198Q252 181 43 165z"/>
+            <path class="story-seam" d="M65 105v62m388-125v185"/>
+            <g id="story-pin-1"><path class="story-pointer story-dash" d="M0 40v190"/><circle class="story-pin" cy="135" r="19"/><text class="pin-label" y="141" text-anchor="middle">1</text></g>
+            <g id="story-pin-2"><path class="story-pointer story-dash" d="M0 40v190"/><circle class="story-pin" cy="135" r="19"/><text class="pin-label" y="141" text-anchor="middle">2</text></g>
+            <g id="story-pin-3"><path class="story-pointer story-dash" d="M0 40v190"/><circle class="story-pin" cy="135" r="19"/><text class="pin-label" y="141" text-anchor="middle">3</text></g>
+          </svg>
+          <ol class="story-checks" role="list">
+            <li>First fit <b id="story-fit-1"></b></li>
+            <li>Halfway <b id="story-fit-2"></b></li>
+            <li>Final fit <b id="story-fit-3"></b></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="story story-close" aria-labelledby="fit-title">
+      <div class="wrap story-layout story-reverse">
+        <div class="story-copy">
+          <p class="story-index">05 / The result</p>
+          <h2 id="fit-title">A crochet sleeve that fits your arm.</h2>
+          <a class="button" id="demo-transfer" href="#planner">Build my sleeve plan <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></a>
+          <p class="scope chip">Free · 18+ · No pattern upload</p>
+        </div>
+        <div class="story-frame finish-frame" data-visual>
+          <svg class="story-art" viewBox="0 0 520 460" role="img" aria-labelledby="fit-result-title">
+            <title id="fit-result-title">A tapered drop-shoulder sleeve that follows the shape of the arm</title>
+            <path class="story-arm" d="M146 107q-13 63 45 111l109 84 29 24q9 8 22 3l30-15q10-7 1-18l-34-16-24-9-100-116q-14-51-44-62z"/>
+            <path class="story-yarn" d="M135 100q26-25 61-20 26 11 42 62 21 57 109 137l-29 39q-63-31-107-64-79-54-89-103-7-30 13-51z"/>
+            <path class="story-seam" d="M134 117q-5 51 64 106 47 39 126 80m-4-47-30 47m38-39-29 44m37-36-29 41"/>
+            <path class="story-pointer" d="M355 126q34 4 18 29-5 7-33 8m4-10-8 10 11 7m-184 87q-45 14-36 46 7 33 62 42"/>
+            <circle class="story-pin" cx="393" cy="103" r="29"/>
+            <path d="m380 103 9 9 17-19" fill="none" stroke="var(--surface)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
       </div>
     </section>
 

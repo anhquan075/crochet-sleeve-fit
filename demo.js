@@ -1,17 +1,20 @@
 (() => {
+  const palette = new URLSearchParams(window.location.search).get("palette");
+  if (["a", "b", "c"].includes(palette)) document.documentElement.dataset.palette = palette;
+
   const math = window.SleeveMath;
   const byId = id => document.getElementById(id);
   const inputs = ["gauge", "arm", "cuff"].map(key => byId("demo-" + key));
   const values = () => inputs.map(input => input.valueAsNumber);
   let sliderMoved = false;
 
-  function draw(plan) {
+  function draw(plan, checkpoints) {
     const left = 14, right = 306, center = 56;
     const halfWidth = stitches => (stitches / plan.stRate) * 0.85;
     const cuff = halfWidth(plan.start), arm = halfWidth(plan.finish);
     byId("demo-outline").setAttribute("d",
       `M${left} ${center - cuff} ${right} ${center - arm} V${center + arm} L${left} ${center + cuff}Z`);
-    const marks = math.checkpoints(plan).map(({ row }) => {
+    const marks = checkpoints.map(({ row }) => {
       const progress = row / plan.totalRows;
       const x = left + (right - left) * progress;
       const width = cuff + (arm - cuff) * progress;
@@ -38,7 +41,20 @@
     byId("demo-start").textContent = plan.start + " sts";
     byId("demo-end").textContent = plan.finish + " sts";
     byId("demo-rounds").textContent = `${plan.totalRows} rounds · ${pace}`;
-    draw(plan);
+    const checkpoints = math.checkpoints(plan);
+    draw(plan, checkpoints);
+    const counts = byId("story-counts");
+    counts.replaceChildren();
+    for (let round = 1; round <= Math.min(5, plan.totalRows); round++) {
+      const row = counts.insertRow();
+      row.insertCell().textContent = String(round).padStart(2, "0");
+      row.insertCell().textContent = math.stitchesAt(plan, round);
+    }
+    checkpoints.forEach(({ number, row }) => {
+      byId("story-fit-" + number).textContent = "Round " + row;
+      const x = 43 + (477 - 43) * row / plan.totalRows;
+      byId("story-pin-" + number).setAttribute("transform", `translate(${x} 0)`);
+    });
   }
 
   inputs.forEach(input => input.addEventListener("input", () => {

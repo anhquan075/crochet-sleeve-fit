@@ -142,6 +142,7 @@ test("AI explanation guard rejects unseen numeric forms and permits existing val
 test("landing demo yields a sleeve plan and three checkpoints", () => {
   const p = m.calculate({ ...sample, cuff: 20, arm: 38, length: 42, multiple: 1, extra: 0 });
   assert.deepEqual([p.start, p.finish, p.totalRows], [34, 64, 50]);
+  assert.deepEqual([1, 2, 3, 4, 5].map(row => m.stitchesAt(p, row)), [34, 34, 34, 36, 36]);
   assert.deepEqual(m.checkpoints(p).map(check => check.row), [6, 25, 50]);
   assert.ok(p.steps.every(step => step.delta === 2));
 });
