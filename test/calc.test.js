@@ -5,6 +5,13 @@ const m = require("../calc.js");
 const sample = { unit: "cm", gaugeSt: 17, gaugeRows: 12, cuff: 52, arm: 60, length: 45,
   armEase: 0, cuffEase: 0, multiple: 6, extra: 2, seam: 0, direction: "bottom", construction: "round" };
 
+test("landing demo yields a sleeve plan and three checkpoints", () => {
+  const p = m.calculate({ ...sample, cuff: 20, arm: 38, length: 42, multiple: 1, extra: 0 });
+  assert.deepEqual([p.start, p.finish, p.totalRows], [34, 64, 50]);
+  assert.deepEqual(m.checkpoints(p).map(check => check.row), [6, 25, 50]);
+  assert.ok(p.steps.every(step => step.delta === 2));
+});
+
 test("critique's raw counts, repeat alternatives and eight +2 rows", () => {
   const p = m.calculate(sample);
   assert.equal(p.cuffRaw.toFixed(1), "88.4");

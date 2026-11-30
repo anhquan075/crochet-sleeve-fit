@@ -319,6 +319,10 @@ planner.addEventListener("change", event => {
   }
   controls(true);
 });
+planner.addEventListener("invalid", event => {
+  const settings = event.target.closest("details");
+  if (settings) settings.open = true;
+}, true);
 planner.addEventListener("submit", event => {
   event.preventDefault();
   message("#plan-error", "");
