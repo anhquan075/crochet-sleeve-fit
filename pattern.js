@@ -81,16 +81,6 @@
     (candidates[key] ??= []).push(item);
   }
 
-  function sleeveConstruction(clause) {
-    const start = clause.match(/^(?:(?:sleeve\s+)?construction\s*[:=]\s*|(?:(?:the\s+)?sleeve\s+(?:body\s+)?(?:is\s+)?)?(?:work(?:ed)?|crochet(?:ed)?|continue)(?:\s+(?:the\s+)?sleeve(?:\s+body)?)?\s+)(flat|(?:in the )?round)\b/i);
-    if (!start) return;
-    const tail = clause.slice(start[0].length);
-    const partOnly = /^\s+(?:for|on)\s+(?:the\s+)?(?:cuff|ribbing|band|edging)\b/i.test(tail);
-    if (!partOnly) return /^flat$/i.test(start[1]) ? "flat" : "round";
-    const next = tail.match(/\bthen\s+(?:join\s+and\s+)?(.+)$/i);
-    if (next) return sleeveConstruction(next[1]);
-  }
-
   function collectField(clause, candidates, measurements) {
     const labelled = clause.match(new RegExp(
       "^(?:finished\\s+)?" + fieldLabel + "\\s*(?:" + qualifier + "\\s*)?[:=–-]?\\s*(?=[(\\d¼½¾])", "i"));
@@ -149,8 +139,6 @@
       for (const [, rows] of clause.matchAll(new RegExp("(?<![\\d.,])" + count + "\\s*" + rowUnit + "\\s+(?:total|in all)\\b", "gi"))) {
         add(candidates, "rounds", readCount(rows));
       }
-      const construction = sleeveConstruction(clause);
-      if (construction) add(candidates, "construction", construction);
     }
     for (const [key, options] of Object.entries(measurements)) {
       const priority = options.reduce((best, item) => Math.max(best, item.priority), 0);
@@ -181,9 +169,8 @@
   }
 
   function reviewCandidate(candidate, source, ranges) {
-    const local = extract(source, ranges);
+    extract(source, ranges);
     const reviewed = { ...candidate };
-    if (local.construction) reviewed.construction = local.construction;
     for (const key of ranges) delete reviewed[key];
     return reviewed;
   }

@@ -9,7 +9,7 @@ const sample = { unit: "cm", gaugeSt: 17, gaugeRows: 12, cuff: 52, arm: 60, leng
 test("pattern reader extracts labelled sleeve values and converts the swatch", () => {
   assert.deepEqual(pattern.extract(
     "Gauge: 8.5 sts × 6 rows over 5 cm\nCuff: 20 cm (34 sts); Armhole: 38 cm (64 sts)\nSleeve length: 42 cm\n50 rounds total. Stitch repeat: 6 + 2\nWork in the round"),
-  { unit: "cm", construction: "round", gaugeSt: 17, gaugeRows: 12, cuffSts: 34, armSts: 64, cuff: 20,
+  { unit: "cm", gaugeSt: 17, gaugeRows: 12, cuffSts: 34, armSts: 64, cuff: 20,
     arm: 38, length: 42, rounds: 50, multiple: 6, extra: 2 });
   assert.deepEqual(pattern.extract("Gauge: 16 stitches per 4 inches; Cuff: 20.32 cm\nWork 8 rounds"), { unit: "in", gaugeSt: 16, cuff: 8 });
   assert.deepEqual(pattern.extract("Repeat the border as set."), {});
@@ -90,24 +90,24 @@ test("pattern reader separates whole-sleeve values from sub-parts and conflictin
   const ambiguous = [];
   assert.deepEqual(pattern.extract("Cuff: 20 cm or 22 cm (34 sts or 38 sts)\nSleeve length: 50 rows or 54 rows", ambiguous), {});
   assert.deepEqual(ambiguous, ["cuff", "cuffSts", "rounds"]);
-  assert.deepEqual(pattern.extract("Construction: flat; Sleeve length: 48 rounds"), { construction: "flat", rounds: 48 });
+  assert.deepEqual(pattern.extract("Construction: flat; Sleeve length: 48 rounds"), { rounds: 48 });
   assert.deepEqual(pattern.extract("Work flat for the cuff, then join and work in the round\nSleeve length: 42 cm"),
-    { unit: "cm", construction: "round", length: 42 });
+    { unit: "cm", length: 42 });
   assert.deepEqual(pattern.extract("Work flat for the cuff\nSleeve length: 42 cm"), { unit: "cm", length: 42 });
 });
 
-test("sleeve construction follows the sleeve body and ignores negated instructions", () => {
-  assert.deepEqual(pattern.extract("Work the sleeve flat, then join and work in the round for the cuff"),
-    { construction: "flat" });
-  assert.deepEqual(pattern.extract("Work flat, do not work in the round"), { construction: "flat" });
+test("local pattern extraction leaves sleeve construction for the user", () => {
+  assert.deepEqual(pattern.extract("Work the sleeve flat, then join and work in the round for the cuff"), {});
+  assert.deepEqual(pattern.extract("Work flat, do not work in the round"), {});
   assert.deepEqual(pattern.extract("Do not work in the round\nSleeve length: 42 cm"), { unit: "cm", length: 42 });
   assert.deepEqual(pattern.extract("Work flat for the cuff, then do not work in the round"), {});
+  assert.deepEqual(pattern.extract("Work 4 setup rows flat, join and work in the round\nTotal rounds: 50"), { rounds: 50 });
 });
 
-test("pattern review accepts imported construction unless an explicit local reading conflicts", () => {
+test("pattern review retains imported construction without inferring it from the source", () => {
   const imported = pattern.validate(pattern.parseJSON('{"construction":"flat","cuffSts":34}'));
   assert.deepEqual(pattern.reviewCandidate(imported, "Cuff: 34 sts", []), { construction: "flat", cuffSts: 34 });
-  assert.deepEqual(pattern.reviewCandidate(imported, "Work in the round", []), { construction: "round", cuffSts: 34 });
+  assert.deepEqual(pattern.reviewCandidate(imported, "Work in the round", []), { construction: "flat", cuffSts: 34 });
 });
 
 test("pattern JSON accepts only supported, bounded inputs and flags calculator mismatches", () => {
