@@ -33,6 +33,11 @@ test("odd repeats select a compatible pair, exact and minimum repeats are handle
   assert.deepEqual(m.repeatOptions(2, 6, 4), { lower: null, upper: 4 });
 });
 
+test("equal fitting error favors a pair that does not undershoot the cuff", () => {
+  assert.deepEqual(m.fitPair(30, 35, 5, 0), { cuff: 30, arm: 40, error: 5 });
+  assert.deepEqual(m.fitPair(29, 35, 5, 0), { cuff: 25, arm: 35, error: 4 });
+});
+
 test("inch gauge uses four inches and flags infeasible or dense schedules", () => {
   assert.equal(m.calculate({ ...sample, unit: "in", cuff: 8, arm: 14, length: 17 }).totalRows, 51);
   assert.throws(() => m.schedule(20, 50, 0, 4), /enough rows/);

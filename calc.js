@@ -39,7 +39,9 @@
     for (let start = first; start <= last; start += multiple) {
       const end = closestEnd(arm, start, multiple, extra, rows);
       const error = Math.abs(start - cuff) + Math.abs(end - arm);
-      if (!best || error < best.error) best = { cuff: start, arm: end, error };
+      if (!best || error < best.error || (error === best.error && start >= cuff && best.cuff < cuff)) {
+        best = { cuff: start, arm: end, error };
+      }
     }
     return best;
   }
