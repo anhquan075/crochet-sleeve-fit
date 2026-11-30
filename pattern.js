@@ -62,11 +62,11 @@
       const labelledCircumference = /^(?:circumference|around)$/i.test(labelled[1]);
       const explicit = key !== "length" && ((labelledCircumference && leading) ||
         line.match(new RegExp(size + circumference, "i")));
-      const measure = explicit || leading;
+      const measure = key === "length" ? line.match(new RegExp(size, "i")) : explicit || leading;
       const range = line.split(/[()]/).some(part => new RegExp(span, "i").test(part) &&
         !/\b(?:ribbing|cuff band|worked for|deep|depth)\b/i.test(part));
       if (range) ranges.push(key);
-      const dimension = explicit || measure?.index === 0;
+      const dimension = key === "length" || explicit || measure?.index === 0;
       if (measure && dimension && !range && (explicit || (!/\b(?:flat|across|diameter)\b/i.test(line) &&
           (key === "length" || !/\b(?:worked|for|deep|long|depth)\b/i.test(line))))) {
         const measuredUnit = asUnit(measure[2]);
@@ -76,6 +76,13 @@
       if (key !== "length") {
         const stitches = line.match(/\b(\d+)\s*(?:sts?\b|stitches\b)/i);
         if (stitches) out[key + "Sts"] = Number(stitches[1]);
+      } else {
+        const rows = line.match(/^(\d+)\s*(rows?|rnds?|rounds?)\b/i)
+          || line.match(/\(\s*(\d+)\s*(rows?|rnds?|rounds?)\s*\)/i);
+        if (rows) {
+          out.rounds = Number(rows[1]);
+          if (!/^row/i.test(rows[2])) out.construction = "round";
+        }
       }
     }
     const total = source.match(/\b(?:total\s+(?:rounds?|rows?)\s*[:=–-]?\s*(\d+)|(\d+)\s+(rounds?|rows?)\s+(?:total|in all))\b/i);
