@@ -58,7 +58,7 @@
   }
 
   function explanationPrompt(currentFacts) {
-    return 'Explain this deterministic crochet sleeve calculation in plain English in at most three sentences. Do not write a pattern or recommend new counts. If using digits, only use values present in the supplied plan; do not spell out numbers. Return only JSON with one string key "explanation".\nPLAN: ' + JSON.stringify(currentFacts);
+    return 'Explain this deterministic crochet sleeve calculation in plain English in at most three sentences. Do not write a pattern or recommend new counts. Only quote numbers with their matching label immediately before the number, e.g. "cuff stitches: VALUE". Use these exact labels: cuff stitches, armhole stitches, total rows, shaping rows, first shaping row, stitch change, checkpoint row. Do not spell out numbers. Return only JSON with one string key "explanation".\nPLAN: ' + JSON.stringify(currentFacts);
   }
 
   async function promptOnDevice(prompt) {

@@ -48,8 +48,12 @@ test("AI explanation guard rejects unseen numeric forms and permits existing val
   const check = explanation => pattern.guardExplanation(JSON.stringify({ explanation }), facts);
   assert.equal(check("The cuff starts at 36 and the armhole ends at 68. Check at round 6."), "The cuff starts at 36 and the armhole ends at 68. Check at round 6.");
   assert.equal(check("Use the shaping schedule to widen the sleeve."), "Use the shaping schedule to widen the sleeve.");
+  assert.equal(check("The cuff starts at 68 and the armhole ends at 36."), null);
+  assert.equal(check("Cuff stitches: 50. Armhole stitches: 68."), null);
+  assert.equal(check("36 stitches should work."), null);
+  assert.equal(check("Total rows: 50. Stitch change: 2."), "Total rows: 50. Stitch change: 2.");
   for (const unsupported of ["64", "6/2", "fifty-one", "VIII", "٥١", "50.1", "−2", "minus 2", "6e2", "²3"]) {
-    assert.equal(check("The count is " + unsupported + "."), null, unsupported);
+    assert.equal(check("Stitch change: " + unsupported + "."), null, unsupported);
   }
   assert.equal(pattern.guardExplanation("not JSON", facts), null);
 });

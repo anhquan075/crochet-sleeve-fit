@@ -89,18 +89,33 @@
       .map(([name, expected, actual, unit]) => `${name}: pattern says ${expected} ${unit}; your plan gives ${actual} ${unit}.`);
   }
 
+  const factLabels = {
+    cuffStitches: /\bcuff(?: stitches)?(?: (?:starts|ends) at)?\s*[:=]?\s*$/i,
+    armholeStitches: /\barmhole(?: stitches)?(?: (?:starts|ends) at)?\s*[:=]?\s*$/i,
+    totalRows: /\btotal (?:rows|rounds)\s*[:=]?\s*$/i,
+    shapingRows: /\bshaping (?:rows|rounds)\s*[:=]?\s*$/i,
+    firstShapingRow: /\bfirst shaping (?:row|round)\s*[:=]?\s*$/i,
+    stitchChange: /\bstitch change\s*[:=]?\s*$/i,
+    checkpoints: /\b(?:checkpoint (?:row|round)|check at (?:row|round))\s*[:=]?\s*$/i,
+  };
+
   function guardExplanation(answer, facts) {
     const obj = parseJSON(answer);
     if (typeof obj?.explanation !== "string") return null;
     const text = obj.explanation.trim().normalize("NFKC");
     if (!text || text.length > 1200) return null;
-    const allowed = new Set(Object.values(facts).flat(Infinity).filter(Number.isFinite).map(String));
-    const words = /\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|half|quarter|dozen|double|triple|twice|once)\b/i;
+    const words = /\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|first(?! shaping (?:row|round)\b)|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|half|quarter|dozen|double|triple|twice|once)\b/i;
     if (words.test(text) || /\b(?:minus|negative)\s+\d/i.test(text) ||
         /[\p{Nl}\p{No}]/u.test(text) || /\d\s*[/⁄]\s*\d/.test(text) ||
         /\b(?:[IVXLCDM]{2,}|[VXLCDM])\b/.test(text)) return null;
-    const tokens = text.match(/[+\-−]?(?:\p{Nd}+(?:[.,]\p{Nd}+)*|\.\p{Nd}+)(?:[eE][+\-]?\p{Nd}+)?/gu) || [];
-    return tokens.every(token => allowed.has(token.replace(/^\+/, ""))) ? text : null;
+    const tokens = text.matchAll(/[+\-−]?(?:\p{Nd}+(?:[.,]\p{Nd}+)*|\.\p{Nd}+)(?:[eE][+\-]?\p{Nd}+)?/gu);
+    for (const token of tokens) {
+      const prefix = text.slice(0, token.index);
+      const fact = Object.keys(factLabels).find(key => factLabels[key].test(prefix));
+      if (!fact || ![facts[fact]].flat().some(number =>
+        Number.isFinite(number) && String(number) === token[0].replace(/^\+/, ""))) return null;
+    }
+    return text;
   }
 
   const api = { extract, validate, parseJSON, mismatches, guardExplanation };
