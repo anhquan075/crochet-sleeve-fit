@@ -241,12 +241,12 @@ function renderResult(focus = false) {
   }
 }
 
-function withQueueLock(name, run) {
-  return navigator.locks ? navigator.locks.request(queueKey + ":" + name, run) : run();
+function withLock(key, run) {
+  return navigator.locks ? navigator.locks.request(key, run) : run();
 }
 
 function updateQueue(update) {
-  return withQueueLock("update", () => write(queueKey, update(read(queueKey, []))));
+  return withLock(queueKey + ":update", () => write(queueKey, update(read(queueKey, []))));
 }
 
 async function queueEvent(project, type, fields) {
@@ -288,7 +288,7 @@ async function sendQueue() {
   message("#delivery-text", "Sending test data…");
   $("#delivery").hidden = false;
   try {
-    await withQueueLock("send", sendQueuedEvents);
+    await withLock(queueKey + ":send", sendQueuedEvents);
     message("#delivery-text", "Test data sent. Thank you!");
   } catch {
     message("#delivery-text", persistent
@@ -304,9 +304,15 @@ function save() {
 }
 
 planner.addEventListener("clear-pattern-comparison", () => {
-  if (!current || !Object.hasOwn(current, "patternReference")) return;
+  if (!current) return;
+  const key = projectKey(current.id);
   delete current.patternReference;
-  save();
+  void withLock(key, () => {
+    const saved = read(key, null);
+    if (!saved || !Object.hasOwn(saved, "patternReference")) return;
+    const { patternReference, ...project } = saved;
+    write(key, project);
+  });
 });
 
 function fullPlanEvent(project, type, fields = {}) {
