@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="soft" data-buttons="arrow" data-motion="view">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Try a free crochet sleeve fit test. Turn your blocked swatch and measurements into a row plan for one drop-shoulder sleeve.">
-  <meta name="theme-color" content="#f8f3eb">
+  <meta name="theme-color" content="#f6f1e7">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
   <title>Sleeve Fit Lab · Drop-shoulder crochet test</title>
   <link rel="stylesheet" href="styles.css">
   <script src="calc.js" defer></script>
@@ -14,49 +16,75 @@
   <a class="skip" href="#planner">Skip to planner</a>
   <header class="masthead">
     <div class="wrap mast-inner">
-      <a class="wordmark" href="./">Sleeve Fit Lab<span aria-hidden="true"> ✳</span></a>
-      <span class="badge">Free fit test · 18+</span>
+      <a class="wordmark" href="./">
+        <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="currentColor"/><path d="M9 18c0-7 9-7 9 0s9 7 9 0-9-7-9 0-9 7-9 0Zm9-7v14" fill="none" stroke="#f6f1e7" stroke-width="1.55" stroke-linecap="round"/></svg>
+        Sleeve Fit Lab
+      </a>
+      <nav aria-label="Page sections"><a href="#how">How it works</a><a href="#planner">The planner <span aria-hidden="true">↗</span></a></nav>
+      <span class="badge"><span aria-hidden="true"></span> Free fit test · 18+</span>
     </div>
   </header>
   <main class="wrap">
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero" aria-labelledby="hero-title" data-enter>
       <div class="hero-copy">
-        <p class="eyebrow">01 / The drop-shoulder sleeve</p>
-        <h1 id="hero-title">Make a drop-shoulder sleeve fit from <em>YOUR swatch</em></h1>
-        <p>Use your blocked gauge and measurements to get stitch counts, shaping rows and three places to check the fit before you crochet too far.</p>
+        <p class="eyebrow"><span class="index-mark">01</span> Drop-shoulder crochet planner</p>
+        <h1 id="hero-title">Crochet a sleeve <em>that fits.</em></h1>
+        <p class="intro">Use your own swatch and measurements to plan one drop-shoulder sleeve, row by row. Check the fit three times before you finish.</p>
         <a class="button" href="#planner">Try it with my project <span aria-hidden="true">↓</span></a>
-        <p class="scope">Free for adults 18+. One sleeve section only, no pattern upload. A full garment plan might be $9 later; nothing is for sale in this test.</p>
+        <p class="scope">Free for adults 18+. No pattern upload. A full garment plan might be $9 later; nothing is for sale in this test.</p>
       </div>
-      <figure class="diagram">
-        <svg viewBox="0 0 416 304" role="img" aria-labelledby="diagram-title diagram-desc">
-          <title id="diagram-title">How to measure a drop-shoulder sleeve</title>
-          <desc id="diagram-desc">The wide sleeve opening is at the armhole. Measure from underarm to cuff, excluding the cuff band. The wrist opening is the narrower end.</desc>
+      <div class="draft-board" data-visual>
+        <div class="draft-header"><span>FIT SHEET <b>01</b></span><span>SLEEVE / SAMPLE</span></div>
+        <svg class="draft-drawing" viewBox="0 0 580 365" role="img" aria-labelledby="diagram-title diagram-desc">
+          <title id="diagram-title">Drop-shoulder sleeve drafting diagram</title>
+          <desc id="diagram-desc">The wide sleeve opening is at the armhole. Measure from underarm to cuff, excluding the cuff band. The wrist opening is the narrower end. This sample starts at the cuff.</desc>
           <defs>
-            <pattern id="loops" width="19" height="15" patternUnits="userSpaceOnUse">
-              <path d="M2 2c2 9 13 9 15 0M2 10c2 5 13 5 15 0" fill="none" stroke="#94604c" stroke-opacity=".35" stroke-width="1.2"/>
+            <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M24 0H0V24" fill="none" stroke="#d5dec7" stroke-opacity=".22" stroke-width="1"/>
             </pattern>
-            <marker id="arrow" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M1 1l5 3-5 3" fill="none" stroke="#713d31" stroke-width="1.4"/>
-            </marker>
+            <pattern id="loops" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M12 23C9 18 4 14 5 9c1-3 4-2 7 1 3-3 6-4 7-1 1 5-4 9-7 14Z" fill="none" stroke="#8a442e" stroke-opacity=".63" stroke-width="1.3"/>
+              <path d="M0 23c3-5 5-7 5-11M24 23c-3-5-5-7-5-11" fill="none" stroke="#fff0d9" stroke-opacity=".53" stroke-width="1.2"/>
+            </pattern>
+            <pattern id="rib" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M4 0v8" stroke="#873d25" stroke-width="2"/></pattern>
+            <marker id="arrow" viewBox="0 0 10 10" refX="4" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="m1 1 6 4-6 4" fill="none" stroke="#fcf2dc" stroke-width="1.5"/></marker>
           </defs>
-          <path d="M96 92L332 143V209L96 252Z" fill="#e8b29a"/>
-          <path d="M96 92L332 143V209L96 252Z" fill="url(#loops)" stroke="#713d31" stroke-width="2"/>
-          <path d="M332 143h23v66h-23z" fill="#be755e" stroke="#713d31" stroke-width="2"/>
-          <path d="M339 148v56m8-56v56" stroke="#713d31" stroke-opacity=".65"/>
-          <path d="M76 94v155M97 271h234m45-127v65" fill="none" stroke="#713d31" stroke-width="1.6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-          <g fill="#522e29" font-family="system-ui, sans-serif" font-size="13" font-weight="600">
-            <text x="77" y="70" text-anchor="middle">Armhole end</text>
-            <text x="352" y="122" text-anchor="middle">Wrist / cuff</text>
-            <text x="211" y="294" text-anchor="middle">Sleeve length · band excluded</text>
+          <path d="M20 33h540v295H20Z" fill="url(#grid)"/>
+          <path d="M20 180h540M278 48v245" fill="none" stroke="#cad4bf" stroke-opacity=".5" stroke-dasharray="3 6"/>
+          <path d="M89 74Q179 86 445 138v88Q231 254 89 284Z" fill="#eda888"/>
+          <path d="M89 74Q179 86 445 138v88Q231 254 89 284Z" fill="url(#loops)" stroke="#ffddba" stroke-width="1.5"/>
+          <path d="M445 138h33v88h-33Z" fill="#cd744e"/>
+          <path d="M445 138h33v88h-33Z" fill="url(#rib)" stroke="#ffddba" stroke-width="1.5"/>
+          <path d="M65 75v207m430-142v84M89 315h356" fill="none" stroke="#fcf2dc" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+          <path d="M114 137 125 124m9 5 26 3m271 80-21 17" fill="none" stroke="#8d442d" stroke-width="1.8"/>
+          <g fill="#fcf2dc" font-family="'DM Mono', monospace" font-size="17">
+            <text x="64" y="54">ARMHOLE</text>
+            <text x="493" y="124" text-anchor="end">CUFF</text>
+            <text x="269" y="344" text-anchor="middle">LENGTH · BAND EXCLUDED</text>
           </g>
         </svg>
-        <figcaption>Measure the sleeve section, not the cuff band.</figcaption>
-      </figure>
+        <div class="sample-sheet">
+          <p><span>EXAMPLE PLAN</span><span>17 STS / 10 CM</span></p>
+          <dl><div><dt>Cuff</dt><dd>34<span> sts</span></dd></div><div><dt>Armhole</dt><dd>64<span> sts</span></dd></div><div><dt>Work</dt><dd>50<span> rounds</span></dd></div></dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="how" aria-labelledby="how-title">
+      <div class="how-head">
+        <p class="eyebrow"><span class="index-mark">02</span> From swatch to sleeve</p>
+        <h2 id="how-title">Check the fit before<br>you finish the sleeve.</h2>
+      </div>
+      <ol class="workflow">
+        <li><span>01 / GAUGE</span><h3>Measure your swatch</h3><p>Count stitches and rows on your blocked fabric. Add the sleeve length and both openings.</p></li>
+        <li><span>02 / SHAPING</span><h3>Get your row plan</h3><p>See the finished widths and exactly where to increase or decrease.</p></li>
+        <li><span>03 / FIRST FIT</span><h3>Measure again at 5 cm</h3><p>Check after about 5 cm or two shaping rows. If the fit is off, use the fabric you’ve made to revise the remaining plan.</p></li>
+      </ol>
     </section>
 
     <div class="workspace">
       <section id="planner" class="card" aria-labelledby="planner-title">
-        <p class="eyebrow">02 / Your project</p>
+        <p class="eyebrow"><span class="index-mark">03</span> Your project worksheet</p>
         <h2 id="planner-title">Build your sleeve plan</h2>
         <p class="muted">Use one blocked gauge for the main sleeve fabric. All fields are required unless marked optional.</p>
         <form id="planner-form" method="post">
@@ -111,8 +139,8 @@
 
       <aside class="sidebar" aria-label="How the fit test works">
         <div class="aside-card">
-          <p class="eyebrow">What you’ll get</p>
-          <h2>Fewer rows to undo</h2>
+          <p class="eyebrow">Keep beside your hook</p>
+          <h2>Three things to check</h2>
           <ol class="mini-steps">
             <li>See how rounding changes the fit.</li>
             <li>Work the exact increase or decrease rows.</li>
@@ -120,7 +148,7 @@
           </ol>
         </div>
         <div class="aside-card example">
-          <p class="eyebrow">Worked example</p>
+          <p class="eyebrow">Worked example / 6 + 2</p>
           <h2>Why rounding matters</h2>
           <p>At <strong>17 stitches per 10 cm</strong>, a <strong>52 cm</strong> opening needs 88.4 stitches. For a 6 + 2 repeat, compare:</p>
           <dl><div><dt>86 stitches</dt><dd>50.6 cm</dd></div><div><dt>92 stitches</dt><dd>54.1 cm</dd></div></dl>
@@ -130,7 +158,7 @@
     </div>
 
     <section id="result" class="card result" aria-labelledby="result-title" hidden>
-      <p class="eyebrow">03 / Ready to crochet</p>
+      <p class="eyebrow"><span class="index-mark">04</span> Ready to crochet</p>
       <h2 id="result-title" tabindex="-1">Your sleeve plan</h2>
       <p id="result-meta" class="muted"></p>
       <div class="actions">
@@ -164,6 +192,6 @@
     <div id="delivery" class="notice delivery" hidden><span id="delivery-text" role="status"></span> <button id="retry" type="button" hidden>Retry sending</button></div>
     <p id="page-status" class="hint page-status" role="status"></p>
   </main>
-  <footer class="site-footer"><div class="wrap footer-inner"><span>Sleeve Fit Lab · A free crochet fitting test</span><a href="mailto:nguyenlequan02@gmail.com">Contact</a></div></footer>
+  <footer class="site-footer"><div class="wrap footer-inner"><span><strong>Sleeve Fit Lab</strong><small>A free crochet fitting test</small></span><a href="#planner">Back to the planner ↑</a><a href="mailto:nguyenlequan02@gmail.com">Contact</a></div></footer>
 </body>
 </html>
