@@ -59,3 +59,20 @@ test("a sleeve that is still short at the last planned row can be extended", () 
   assert.equal(changed.finish, p.finish);
   assert.equal(m.checkpoints(changed).at(-1).row, changed.totalRows);
 });
+
+test("short sleeves choose repeat-compatible ends that fit the shaping rows", () => {
+  const p = m.calculate({ ...sample, length: 4 });
+  assert.equal(p.rowLimited, true);
+  assert.equal(p.start, 92);
+  assert.equal(p.finish, 98);
+  assert.ok(p.steps.every(step => step.row > 1 && step.row <= p.totalRows));
+});
+
+test("revising late uses the closest valid endpoint reachable from the stitches worked", () => {
+  const p = m.calculate(sample);
+  const row = p.totalRows - 1;
+  const revised = m.recalculate(p, sample, row, 27, 44.2);
+  assert.equal(revised.rowLimited, true);
+  assert.equal(revised.finish, 104);
+  assert.deepEqual(revised.steps, p.steps);
+});

@@ -14,18 +14,29 @@
     };
   }
 
-  function nearby(raw, multiple, extra) {
-    const { lower, upper } = repeatOptions(raw, multiple, extra);
-    const counts = [lower, upper, upper + multiple].filter(n => n !== null);
-    if (lower !== null && lower - multiple > 0 && lower - multiple >= extra) counts.push(lower - multiple);
-    return [...new Set(counts)];
+  function closestEnd(raw, start, multiple, extra, rows) {
+    const span = rows * 2;
+    const min = Math.max(1, start - span);
+    const max = start + span;
+    const period = multiple % 2 ? 2 * multiple : multiple;
+    const offset = extra + (multiple % 2 ? Math.abs((start - extra) % 2) * multiple : 0);
+    const low = Math.max(0, Math.ceil((min - offset) / period));
+    const high = Math.floor((max - offset) / period);
+    if (low > high) return null;
+    const step = Math.round((raw - offset) / period);
+    return offset + Math.max(low, Math.min(high, step)) * period;
   }
 
-  function fitPair(cuff, arm, multiple, extra) {
-    const pairs = nearby(cuff, multiple, extra).flatMap(a => nearby(arm, multiple, extra)
-      .filter(b => (b - a) % 2 === 0)
-      .map(b => ({ cuff: a, arm: b, error: Math.abs(a - cuff) + Math.abs(b - arm) })));
-    return pairs.sort((a, b) => a.error - b.error)[0];
+  function fitPair(cuff, arm, multiple, extra, rows = Infinity) {
+    let best;
+    const first = extra || multiple;
+    const last = Math.max(first, cuff, arm) + 2 * multiple;
+    for (let start = first; start <= last; start += multiple) {
+      const end = closestEnd(arm, start, multiple, extra, rows);
+      const error = Math.abs(start - cuff) + Math.abs(end - arm);
+      if (!best || error < best.error) best = { cuff: start, arm: end, error };
+    }
+    return best;
   }
 
   function schedule(start, finish, firstWorked, totalRows) {
@@ -74,13 +85,15 @@
     const rowRate = input.gaugeRows / scale.swatch;
     const cuffRaw = cuffTarget * stRate;
     const armRaw = armTarget * stRate;
-    const pair = fitPair(cuffRaw, armRaw, input.multiple, input.extra);
+    const totalRows = Math.max(1, Math.round(input.length * rowRate));
+    const pair = fitPair(cuffRaw, armRaw, input.multiple, input.extra, totalRows - 1);
+    const unconstrained = fitPair(cuffRaw, armRaw, input.multiple, input.extra);
     const bottomUp = input.direction === "bottom";
     const start = (bottomUp ? pair.cuff : pair.arm) + seam;
     const finish = (bottomUp ? pair.arm : pair.cuff) + seam;
-    const totalRows = Math.max(1, Math.round(input.length * rowRate));
     return {
       cuffTarget, armTarget, cuffRaw, armRaw, seam, stRate, rowRate, start, finish, totalRows,
+      rowLimited: pair.error > unconstrained.error + 1e-9,
       ...schedule(start, finish, 0, totalRows),
       firstRows: Math.min(totalRows, Math.max(1, Math.round(totalRows / 2)), Math.max(1, Math.round(5 / scale.cm * rowRate))),
     };
@@ -106,11 +119,15 @@
       throw new Error("The measured gauge looks unusual. Check that you measured flat width and length in the selected units, excluding the cuff band.");
     }
     const raw = (input.direction === "bottom" ? plan.armTarget : plan.cuffTarget) * stRate;
-    const candidates = nearby(raw, input.multiple, input.extra).filter(n => (n + plan.seam - startNow) % 2 === 0);
-    const finish = candidates.sort((a, b) => Math.abs(a - raw) - Math.abs(b - raw))[0] + plan.seam;
     const totalRows = row + Math.max(1, Math.round((input.length - workedLength) * rowRate));
+    const usableStitches = startNow - plan.seam;
+    const best = closestEnd(raw, usableStitches, input.multiple, input.extra, totalRows - row);
+    if (best === null) throw new Error("There aren’t enough rows to reach any valid stitch repeat from the fabric already worked. Recheck the length or use a different construction.");
+    const unconstrained = closestEnd(raw, usableStitches, input.multiple, input.extra, Infinity);
+    const rowLimited = Math.abs(best - raw) > Math.abs(unconstrained - raw) + 1e-9;
+    const finish = best + plan.seam;
     const { steps, dense } = schedule(startNow, finish, row, totalRows);
-    return { ...plan, stRate, rowRate, finish, totalRows, dense, revisedAt: row, workedLength,
+    return { ...plan, stRate, rowRate, finish, totalRows, dense, rowLimited, revisedAt: row, workedLength,
       steps: [...plan.steps.filter(step => step.row <= row), ...steps] };
   }
 

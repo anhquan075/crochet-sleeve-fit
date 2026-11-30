@@ -178,6 +178,7 @@ function renderResult(focus = false) {
   const rowName = input.construction === "flat" ? "Row" : "Round";
   const expectedLength = (plan.workedLength || 0) + (plan.totalRows - (plan.revisedAt || 0)) / plan.rowRate;
   const warnings = [];
+  if (plan.rowLimited) warnings.push("There aren’t enough rows to reach the closest stitch counts. The plan uses a repeat-compatible fit with fewer shaping rows; see the opening differences below.");
   if (Math.abs(cuff / plan.stRate - plan.cuffTarget) * math.units[unit].cm > 2 ||
       Math.abs(arm / plan.stRate - plan.armTarget) * math.units[unit].cm > 2) warnings.push("The selected stitch count changes at least one opening by more than 2 cm (0.79 in). Check ease and repeat options before starting.");
   if (input.cuffEase < 0 || input.armEase < 0) warnings.push("Negative ease makes the opening smaller than the measurement you entered. Check stretch and whether your hand can pass through.");
