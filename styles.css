@@ -166,6 +166,8 @@ thead { background: #e9ecdf; }
   .badge { white-space: normal; }
 }
 @media (min-width: 34rem) {
+  .hero-layout { align-content: center; }
+  .draft-board { width: min(100%, 33rem); }
   .fields, .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wide { grid-column: 1 / -1; }
   .mast-inner nav { display: flex; }
@@ -174,14 +176,18 @@ thead { background: #e9ecdf; }
   .footer-links { grid-column: 9 / -1; }
 }
 @media (min-width: 44rem) {
-  .split { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
-  .split > :first-child { grid-column: 1 / span 7; }
-  .split > :last-child { grid-column: 8 / -1; }
+  .workspace { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+  .workspace > :first-child { grid-column: 1 / span 7; }
+  .workspace > :last-child { grid-column: 8 / -1; }
   .hero h1 { font-size: clamp(3.45rem, 7.6vw, 7.2rem); }
 }
 @media (min-width: 50rem) {
   .hero-layout { padding-block: 3rem; }
   .workflow, .checkpoints { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.8rem, 3vw, 2.5rem); }
+}
+@media (min-width: 60rem) {
+  .hero-layout { grid-template-columns: minmax(0, 7fr) minmax(27rem, 5fr); column-gap: var(--gutter); }
+  .draft-board { width: 100%; }
 }
 @media (min-width: 65rem) {
   .how { padding-block: 5rem; }
