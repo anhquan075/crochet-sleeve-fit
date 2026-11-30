@@ -139,8 +139,10 @@
     const swatch = math.units[fields.unit.value].swatch;
     const gauge = fields.gaugeSt.valueAsNumber / swatch;
     const rowRate = fields.gaugeRows.valueAsNumber / swatch;
-    const arm = candidate.arm ?? (gauge > 0 ? candidate.armSts / gauge : NaN);
-    const cuff = candidate.cuff ?? (gauge > 0 ? candidate.cuffSts / gauge : NaN);
+    const seam = fields.construction.value === "flat" ? fields.seam.valueAsNumber : 0;
+    const circumference = worked => gauge > 0 && worked > seam ? (worked - seam) / gauge : NaN;
+    const arm = candidate.arm ?? circumference(candidate.armSts);
+    const cuff = candidate.cuff ?? circumference(candidate.cuffSts);
     const length = candidate.length ?? (rowRate > 0 ? candidate.rounds / rowRate : NaN);
     if (!ranges.includes("arm") && Number.isFinite(arm)) {
       fields.armMode.value = "circumference";
