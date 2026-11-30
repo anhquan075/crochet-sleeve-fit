@@ -70,7 +70,9 @@
     const total = source.match(/\b(?:total\s+(?:rounds?|rows?)\s*[:=–-]?\s*(\d+)|(\d+)\s+(rounds?|rows?)\s+(?:total|in all))\b/i);
     if (total) out.rounds = Number(total[1] || total[2]);
     if (total && /round/i.test(total[0])) out.construction = "round";
-    const repeat = source.match(/\b(?:stitch\s+)?(?:repeat|multiple)(?:\s+of)?\s*[:=–-]?\s*(\d+)(?:\s*\+\s*(\d+))?\b/i);
+    const repeat = source.match(/\b(?:stitch\s+)?multiple\s+of\s+(\d+)\b(?:\s*\(?\s*\+\s*(\d+)\b)?/i)
+      || source.match(/\b(?:stitch\s+)?repeat\s*[:=]\s*(\d+)\s*\+\s*(\d+)\b/i)
+      || source.match(/\b(\d+)\s*\+\s*(\d+)\s*(?:sts?|stitches)\b/i);
     if (repeat) {
       out.multiple = Number(repeat[1]);
       out.extra = Number(repeat[2] || 0);

@@ -27,6 +27,12 @@ test("pattern reader keeps fractions and decimal commas but skips size ranges", 
   assert.deepEqual(pattern.extract("Cuff: 7¼ in; Armhole: 9¾ in"), { unit: "in", cuff: 7.25, arm: 9.75 });
 });
 
+test("pattern reader distinguishes stitch multiples from repeat instructions", () => {
+  assert.deepEqual(pattern.extract("Repeat 6 times; Repeat 4 rows."), {});
+  assert.deepEqual(pattern.extract("Work a multiple of 6 (+2)"), { multiple: 6, extra: 2 });
+  assert.deepEqual(pattern.extract("Use 4 + 1 sts"), { multiple: 4, extra: 1 });
+});
+
 test("pattern JSON accepts only supported, bounded inputs and flags calculator mismatches", () => {
   const reference = pattern.validate(pattern.parseJSON('```json\n{"unit":"cm","gaugeSt":"17","armSts":64,"rounds":52,"length":999,"email":"ignored"}\n```'));
   assert.deepEqual(reference, { unit: "cm", armSts: 64, rounds: 52 });
