@@ -52,12 +52,14 @@
       const line = source.match(new RegExp(prefix + "([^;\\n]+)", "i"))?.[1]
         .split(/(?:\.\s|,\s(?=[a-z])|\b(?:cuff|wrist|upper[ -]arm|armhole|(?:sleeve )?length|total|repeat)\s*:)/i)[0];
       if (!line) continue;
-      const measure = line.match(new RegExp(number + "\\s*" + unit, "i"));
+      const size = number + "\\s*" + unit;
+      const explicit = key !== "length" && line.match(new RegExp(size + "\\s*(?:in\\s+)?(?:circumference|around)\\b", "i"));
+      const measure = explicit || line.match(new RegExp(size, "i"));
       const range = new RegExp(number + "(?:\\s*" + unit + ")?\\s*(?:[-–—]|\\bto\\b)\\s*" + number + "\\s*" + unit, "i").test(line);
       if (range) ranges.push(key);
-      const dimension = key === "length" || measure?.index === 0 || /\b(?:circumference|around|width|measures)\b/i.test(line);
-      if (measure && dimension && !range && !/\b(?:flat|across|diameter)\b/i.test(line) &&
-          (key === "length" || !/\b(?:worked|for|deep|long|depth)\b/i.test(line))) {
+      const dimension = explicit || measure?.index === 0;
+      if (measure && dimension && !range && (explicit || (!/\b(?:flat|across|diameter)\b/i.test(line) &&
+          (key === "length" || !/\b(?:worked|for|deep|long|depth)\b/i.test(line))))) {
         const measuredUnit = asUnit(measure[2]);
         out.unit ??= measuredUnit;
         out[key] = Number((value(measure[1]) * units[measuredUnit].cm / units[out.unit].cm).toFixed(3));
