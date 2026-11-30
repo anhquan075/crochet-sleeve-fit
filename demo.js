@@ -7,7 +7,7 @@
 
   function draw(plan) {
     const left = 14, right = 306, center = 56;
-    const halfWidth = stitches => 8 + stitches * 0.37;
+    const halfWidth = stitches => (stitches / plan.stRate) * 0.85;
     const cuff = halfWidth(plan.start), arm = halfWidth(plan.finish);
     byId("demo-outline").setAttribute("d",
       `M${left} ${center - cuff} ${right} ${center - arm} V${center + arm} L${left} ${center + cuff}Z`);
