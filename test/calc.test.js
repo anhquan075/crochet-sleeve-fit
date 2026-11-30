@@ -24,6 +24,9 @@ test("pattern reader extracts labelled sleeve values and converts the swatch", (
   assert.deepEqual(pattern.extract("Cuff circumference: 20 cm (fits a wrist 16 cm around)"),
     { unit: "cm", cuff: 20 });
   assert.deepEqual(pattern.extract("Cuff circumference: 20 cm (18 cm around)"), { unit: "cm", cuff: 20 });
+  assert.deepEqual(pattern.extract("Cuff: 7¾″"), { unit: "in", cuff: 7.75 });
+  assert.deepEqual(pattern.extract("Cuff flat width: 10 cm (20 cm circumference)"), { unit: "cm", cuff: 20 });
+  assert.deepEqual(pattern.extract("Cuff: 34 sts (20 cm)"), { unit: "cm", cuffSts: 34, cuff: 20 });
   assert.deepEqual(pattern.extract("Sleeve length: 50 rows (42 cm)"), { unit: "cm", length: 42, rounds: 50 });
   assert.deepEqual(pattern.extract("Sleeve length: 16½ in (48 rnds)"),
     { unit: "in", construction: "round", length: 16.5, rounds: 48 });

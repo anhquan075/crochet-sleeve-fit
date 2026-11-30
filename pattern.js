@@ -36,7 +36,7 @@
 
   function extract(text, ranges = []) {
     const out = {};
-    const source = text.replace(/[^¼½¾]+/g, part => part.normalize("NFKC"));
+    const source = text.replace(/[^¼½¾″]+/g, part => part.normalize("NFKC"));
     const gauge = source.match(new RegExp(
       "\\bgauge\\s*[:–-]?\\s*" + number + "\\s*(?:sts?\\.?|stitches)\\s*(?:(?:and|[x×,])\\s*" +
       number + "\\s*(?:rows?|rounds?|rnds?)\\s*)?(?:per|over|across|=|/)\\s*" + number + "\\s*" + unit, "i"));
@@ -48,7 +48,7 @@
       if (gauge[2]) out.gaugeRows = Number((value(gauge[2]) * factor).toFixed(3));
     }
     for (const [key, label] of [["cuff", "cuff|wrist"], ["arm", "upper[ -]arm|armhole"], ["length", "sleeve length|length"]]) {
-      const prefix = "\\b(?:" + label + ")\\s*(circumference|width|measures|around)?\\s*[:=–-]?\\s*(?=[(\\d¼½¾])";
+      const prefix = "\\b(?:" + label + ")\\s*(circumference|(?:flat\\s+)?width|measures|around)?\\s*[:=–-]?\\s*(?=[(\\d¼½¾])";
       const labelled = source.match(new RegExp(prefix + "([^;\\n]+)", "i"));
       const line = labelled?.[2]
         .split(/(?:\.\s|,\s(?=[a-z])|\b(?:cuff|wrist|upper[ -]arm|armhole|(?:sleeve )?length|total|repeat)\s*:)/i)[0]
@@ -59,15 +59,16 @@
       const span = number + "(?:\\s*" + unit + ")?\\s*(?:[-–—]|\\bto\\b)\\s*" + size;
       const circumference = "\\s*(?:in\\s+)?(?:circumference|around)\\b";
       const leading = line.match(new RegExp("^" + size, "i"));
+      const stitchedSize = line.match(new RegExp("^\\d+\\s*(?:sts?|stitches)\\s*\\(\\s*" + size + "\\s*\\)", "i"));
       const labelledCircumference = /^(?:circumference|around)$/i.test(labelled[1]);
       const explicit = key !== "length" && ((labelledCircumference && leading) ||
         line.match(new RegExp(size + circumference, "i")));
-      const measure = key === "length" ? line.match(new RegExp(size, "i")) : explicit || leading;
+      const measure = key === "length" ? line.match(new RegExp(size, "i")) : explicit || leading || stitchedSize;
       const range = line.split(/[()]/).some(part => new RegExp(span, "i").test(part) &&
         !/\b(?:ribbing|cuff band|worked for|deep|depth)\b/i.test(part));
       if (range) ranges.push(key);
-      const dimension = key === "length" || explicit || measure?.index === 0;
-      if (measure && dimension && !range && (explicit || (!/\b(?:flat|across|diameter)\b/i.test(line) &&
+      const isFlatWidth = /^flat\b/i.test(labelled[1]) || /\b(?:flat|across|diameter)\b/i.test(line);
+      if (measure && !range && (explicit || (!isFlatWidth &&
           (key === "length" || !/\b(?:worked|for|deep|long|depth)\b/i.test(line))))) {
         const measuredUnit = asUnit(measure[2]);
         out.unit ??= measuredUnit;
