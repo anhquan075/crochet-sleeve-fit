@@ -6,6 +6,7 @@ const planner = $("#planner-form");
 const report = $("#checkpoint-form");
 const offerDialog = $("#full-plan-dialog");
 const offerSignup = $("#full-plan-signup");
+const offerRetry = $("#full-plan-retry");
 const params = new URLSearchParams(location.search);
 const source = (params.get("src") || "direct").slice(0, 80);
 const queueKey = "sleeve-fit:queue";
@@ -13,8 +14,9 @@ const lastKey = "sleeve-fit:last";
 const projectKey = id => "sleeve-fit:project:" + id;
 const memory = new Map();
 let persistent = true;
-let sending = false;
+let sending;
 let current;
+let offerAttempt;
 
 function read(key, fallback) {
   if (memory.has(key)) return memory.get(key);
@@ -255,6 +257,7 @@ async function queueEvent(project, type, fields) {
   };
   await updateQueue(queue => [...queue, event]);
   void flush();
+  return event.event_id;
 }
 
 async function sendQueuedEvents() {
@@ -273,9 +276,13 @@ async function sendQueuedEvents() {
   }
 }
 
-async function flush() {
-  if (sending || !read(queueKey, []).length) return;
-  sending = true;
+function flush() {
+  if (sending || !read(queueKey, []).length) return sending;
+  sending = sendQueue().finally(() => { sending = undefined; });
+  return sending;
+}
+
+async function sendQueue() {
   $("#retry").hidden = true;
   message("#delivery-text", "Sending test data…");
   $("#delivery").hidden = false;
@@ -287,8 +294,6 @@ async function flush() {
       ? "Couldn’t send test data. Your plan is available; the submission is saved in this browser to retry."
       : "Couldn’t send test data. Your plan is available, but this browser prevents saving submissions. Retry before closing the page.");
     $("#retry").hidden = false;
-  } finally {
-    sending = false;
   }
 }
 
@@ -307,22 +312,40 @@ function fullPlanEvent(project, type, fields = {}) {
 
 $("#full-plan").addEventListener("click", () => {
   if (!current || offerDialog.open) return;
+  offerAttempt = {};
   offerSignup.reset();
   offerSignup.hidden = false;
+  offerRetry.hidden = true;
   message("#full-plan-status", "");
   offerDialog.showModal();
   void fullPlanEvent(current, "full_plan_interest");
 });
 
+async function showWaitlistOutcome(attempt) {
+  offerRetry.hidden = true;
+  message("#full-plan-status", "Sending your request…");
+  await flush();
+  if (attempt !== offerAttempt || !offerDialog.open) return;
+  const queued = read(queueKey, []).some(event => event.event_id === attempt.eventId);
+  const notSaved = queued && memory.has(queueKey);
+  message("#full-plan-status", !queued ? "Your request was sent."
+    : notSaved ? "Your request wasn’t sent or saved. Retry before closing this page."
+      : "Your request was saved in this browser to retry.");
+  offerRetry.hidden = !notSaved;
+  $("#full-plan-status").focus();
+}
+
 offerSignup.addEventListener("submit", async event => {
   event.preventDefault();
   if (!current || offerSignup.hidden) return;
   const { email, consent } = offerSignup.elements;
+  const attempt = offerAttempt;
   offerSignup.hidden = true;
-  await fullPlanEvent(current, "full_plan_waitlist", { email: email.value, launch_email_consent: consent.checked });
-  message("#full-plan-status", "Your request was saved. You can check delivery under your sleeve plan.");
-  $("#full-plan-status").focus();
+  attempt.eventId = await fullPlanEvent(current, "full_plan_waitlist", { email: email.value, launch_email_consent: consent.checked });
+  if (attempt === offerAttempt && offerDialog.open) await showWaitlistOutcome(attempt);
 });
+
+offerRetry.addEventListener("click", () => showWaitlistOutcome(offerAttempt));
 
 function compareFit() {
   const check = current.checks.find(({ number }) => number === Number(report.elements.checkpoint.value));
