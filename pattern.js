@@ -62,9 +62,9 @@
       const labelledCircumference = /^(?:circumference|around)$/i.test(labelled[1]);
       const explicit = key !== "length" && ((labelledCircumference && leading) ||
         line.match(new RegExp(size + circumference, "i")));
-      const explicitRange = key !== "length" && new RegExp(span + circumference, "i").test(line);
       const measure = explicit || leading;
-      const range = explicitRange || (!explicit && new RegExp("^" + span, "i").test(line));
+      const range = line.split(/[()]/).some(part => new RegExp(span, "i").test(part) &&
+        !/\b(?:ribbing|cuff band|worked for|deep|depth)\b/i.test(part));
       if (range) ranges.push(key);
       const dimension = explicit || measure?.index === 0;
       if (measure && dimension && !range && (explicit || (!/\b(?:flat|across|diameter)\b/i.test(line) &&
