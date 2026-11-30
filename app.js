@@ -303,6 +303,12 @@ function save() {
   write(lastKey, current.id);
 }
 
+planner.addEventListener("clear-pattern-comparison", () => {
+  if (!current || !Object.hasOwn(current, "patternReference")) return;
+  delete current.patternReference;
+  save();
+});
+
 function fullPlanEvent(project, type, fields = {}) {
   const { input, plan } = project;
   return queueEvent(project, type, {

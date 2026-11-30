@@ -172,6 +172,8 @@
   click("pattern-clear", () => {
     reference = undefined;
     byId("pattern-clear").hidden = true;
+    message("pattern-checks", "");
+    byId("planner-form").dispatchEvent(new Event("clear-pattern-comparison"));
     message("pattern-status", "Pattern comparison cleared. Planner values were kept.");
     byId("pattern-read").focus();
   });
