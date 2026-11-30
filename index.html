@@ -59,7 +59,7 @@
         <p class="eyebrow">02 / Your project</p>
         <h2 id="planner-title">Build your sleeve plan</h2>
         <p class="muted">Use one blocked gauge for the main sleeve fabric. All fields are required unless marked optional.</p>
-        <form id="planner-form">
+        <form id="planner-form" method="post">
           <fieldset>
             <legend><span class="step">1</span> Swatch &amp; construction</legend>
             <div class="fields">
@@ -142,7 +142,7 @@
       <section id="report" class="report" aria-labelledby="report-title">
         <h3 id="report-title">Report a fit checkpoint</h3>
         <p class="muted">Actual rows and width tell us whether the plan worked, even if the fit is off.</p>
-        <form id="checkpoint-form">
+        <form id="checkpoint-form" method="post">
           <div class="fields">
             <label>Checkpoint <select name="checkpoint"></select></label>
             <label>Rows worked<input name="rows" type="number" min="1" step="1" required></label>
