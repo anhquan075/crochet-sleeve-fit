@@ -96,6 +96,14 @@ test("pattern reader separates whole-sleeve values from sub-parts and conflictin
   assert.deepEqual(pattern.extract("Work flat for the cuff\nSleeve length: 42 cm"), { unit: "cm", length: 42 });
 });
 
+test("sleeve construction follows the sleeve body and ignores negated instructions", () => {
+  assert.deepEqual(pattern.extract("Work the sleeve flat, then join and work in the round for the cuff"),
+    { construction: "flat" });
+  assert.deepEqual(pattern.extract("Work flat, do not work in the round"), { construction: "flat" });
+  assert.deepEqual(pattern.extract("Do not work in the round\nSleeve length: 42 cm"), { unit: "cm", length: 42 });
+  assert.deepEqual(pattern.extract("Work flat for the cuff, then do not work in the round"), {});
+});
+
 test("pattern review accepts imported construction unless an explicit local reading conflicts", () => {
   const imported = pattern.validate(pattern.parseJSON('{"construction":"flat","cuffSts":34}'));
   assert.deepEqual(pattern.reviewCandidate(imported, "Cuff: 34 sts", []), { construction: "flat", cuffSts: 34 });

@@ -82,12 +82,13 @@
   }
 
   function sleeveConstruction(clause) {
-    const start = clause.match(/^(?:(?:sleeve\s+)?construction\s*[:=]\s*|(?:(?:the\s+)?sleeve\s+(?:is\s+)?)?(?:work(?:ed)?|crochet(?:ed)?)\s+)(flat|(?:in the )?round)\b/i);
+    const start = clause.match(/^(?:(?:sleeve\s+)?construction\s*[:=]\s*|(?:(?:the\s+)?sleeve\s+(?:body\s+)?(?:is\s+)?)?(?:work(?:ed)?|crochet(?:ed)?|continue)(?:\s+(?:the\s+)?sleeve(?:\s+body)?)?\s+)(flat|(?:in the )?round)\b/i);
     if (!start) return;
-    if (!/^flat$/i.test(start[1])) return "round";
     const tail = clause.slice(start[0].length);
-    if (/\b(?:then\s+)?(?:join\s+and\s+)?(?:work|crochet|continue)\s+in the round\b/i.test(tail)) return "round";
-    if (!/^\s+(?:for|on)\s+(?:the\s+)?(?:cuff|ribbing|band|edging)\b/i.test(tail)) return "flat";
+    const partOnly = /^\s+(?:for|on)\s+(?:the\s+)?(?:cuff|ribbing|band|edging)\b/i.test(tail);
+    if (!partOnly) return /^flat$/i.test(start[1]) ? "flat" : "round";
+    const next = tail.match(/\bthen\s+(?:join\s+and\s+)?(.+)$/i);
+    if (next) return sleeveConstruction(next[1]);
   }
 
   function collectField(clause, candidates, measurements) {
