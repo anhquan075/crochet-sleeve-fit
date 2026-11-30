@@ -5,17 +5,32 @@
   const values = () => inputs.map(input => input.valueAsNumber);
   let sliderMoved = false;
 
-  function draw(plan, checkpoints) {
-    const left = 14, right = 306, center = 56;
-    const halfWidth = stitches => (stitches / plan.stRate) * 0.85;
+  function sleeveGeometry(plan, left, right, center, scale) {
+    const halfWidth = stitches => (stitches / plan.stRate) * scale;
     const cuff = halfWidth(plan.start), arm = halfWidth(plan.finish);
-    byId("demo-outline").setAttribute("d",
-      `M${left} ${center - cuff} ${right} ${center - arm} V${center + arm} L${left} ${center + cuff}Z`);
-    const marks = checkpoints.map(({ row }) => {
-      const progress = row / plan.totalRows;
+    const point = progress => {
       const x = left + (right - left) * progress;
       const width = cuff + (arm - cuff) * progress;
-      return `M${x} ${center - width}v${2 * width}`;
+      return { x, top: center - width, bottom: center + width };
+    };
+    const crossSection = progress => {
+      const { x, top, bottom } = point(progress);
+      return `M${x} ${top}V${bottom}`;
+    };
+    const outline = `M${left} ${center - cuff} ${right} ${center - arm} V${center + arm} L${left} ${center + cuff}Z`;
+    return { point, crossSection, outline };
+  }
+
+  function draw(plan, checkpoints) {
+    const demo = sleeveGeometry(plan, 14, 306, 56, 0.85);
+    const story = sleeveGeometry(plan, 43, 477, 135, 2);
+    byId("demo-outline").setAttribute("d", demo.outline);
+    byId("story-outline").setAttribute("d", story.outline);
+    byId("story-seams").setAttribute("d", [0.05, 0.95].map(story.crossSection).join(" "));
+    const marks = checkpoints.map(({ number, row }) => {
+      const progress = row / plan.totalRows;
+      byId("story-pin-" + number).setAttribute("transform", `translate(${story.point(progress).x} 0)`);
+      return demo.crossSection(progress);
     });
     byId("demo-check-lines").setAttribute("d", marks.join(" "));
   }
@@ -49,8 +64,6 @@
     }
     checkpoints.forEach(({ number, row }) => {
       byId("story-fit-" + number).textContent = "Round " + row;
-      const x = 43 + (477 - 43) * row / plan.totalRows;
-      byId("story-pin-" + number).setAttribute("transform", `translate(${x} 0)`);
     });
   }
 
