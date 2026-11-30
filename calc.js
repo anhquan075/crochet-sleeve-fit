@@ -8,6 +8,10 @@
     return Math.ceil(1.5 * input.length * maxSwatchRows / units[input.unit].swatch);
   }
 
+  function validCheckpointRows(input, rows) {
+    return Number.isInteger(rows) && rows >= 1 && rows <= maxCheckpointRows(input);
+  }
+
   function repeatOptions(raw, multiple, extra) {
     const minStep = Math.max(0, Math.ceil((1 - extra) / multiple));
     const index = (raw - extra) / multiple;
@@ -117,8 +121,8 @@
   }
 
   function recalculate(plan, input, row, laidFlat, workedLength) {
-    if (!Number.isInteger(row) || row < 1 || row > plan.totalRows || !(laidFlat > 0) || !(workedLength > 0 && workedLength < input.length)) {
-      throw new Error("For a remaining plan, enter completed rows through the last planned row and a worked length shorter than the target sleeve length.");
+    if (!validCheckpointRows(input, row) || !(laidFlat > 0) || !(workedLength > 0 && workedLength < input.length)) {
+      throw new Error("For a remaining plan, enter a plausible row count, a positive width, and a worked length shorter than the target sleeve length.");
     }
     const startNow = stitchesAt(plan, row);
     const stRate = (startNow - plan.seam) / (2 * laidFlat);

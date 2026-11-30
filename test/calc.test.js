@@ -68,7 +68,7 @@ test("first checkpoint precedes other checks; revision preserves rows already wo
   assert.equal(changed.totalRows, 45);
   assert.equal((changed.finish - sample.extra) % sample.multiple, 0);
   assert.equal(changed.steps.at(-1).stitches, changed.finish);
-  assert.throws(() => m.recalculate(p, sample, p.totalRows + 1, 26, 6), /remaining plan/);
+  assert.throws(() => m.recalculate(p, sample, m.maxCheckpointRows(sample) + 1, 26, 6), /remaining plan/);
 });
 
 test("a sleeve that is still short at the last planned row can be extended", () => {
@@ -78,6 +78,16 @@ test("a sleeve that is still short at the last planned row can be extended", () 
   assert.deepEqual(changed.steps, p.steps);
   assert.equal(changed.finish, p.finish);
   assert.equal(m.checkpoints(changed).at(-1).row, changed.totalRows);
+});
+
+test("a short sleeve with more rows than planned can still be extended", () => {
+  const input = { ...sample, length: 42 };
+  const plan = m.calculate(input);
+  assert.equal(plan.totalRows, 50);
+  const revised = m.recalculate(plan, input, 56, plan.finish / (2 * plan.stRate), 40);
+  assert.equal(revised.revisedAt, 56);
+  assert.equal(revised.totalRows, 59);
+  assert.deepEqual(revised.steps, plan.steps);
 });
 
 test("short sleeves choose repeat-compatible ends that fit the shaping rows", () => {
