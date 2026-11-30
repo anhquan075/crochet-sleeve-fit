@@ -2,6 +2,11 @@
   "use strict";
 
   const units = { cm: { swatch: 10, cm: 1 }, in: { swatch: 4, cm: 2.54 } };
+  const maxSwatchRows = 100;
+
+  function maxCheckpointRows(input) {
+    return Math.ceil(1.5 * input.length * maxSwatchRows / units[input.unit].swatch);
+  }
 
   function repeatOptions(raw, multiple, extra) {
     const minStep = Math.max(0, Math.ceil((1 - extra) / multiple));
@@ -69,7 +74,7 @@
     const scale = units[input.unit];
     const fields = ["gaugeSt", "gaugeRows", "arm", "cuff", "length", "armEase", "cuffEase", "multiple", "extra", "seam"];
     if (!scale || fields.some(field => !Number.isFinite(input[field]))) throw new Error("Enter a number for each measurement.");
-    if (input.gaugeSt < 2 || input.gaugeSt > 100 || input.gaugeRows < 2 || input.gaugeRows > 100 ||
+    if (input.gaugeSt < 2 || input.gaugeSt > 100 || input.gaugeRows < 2 || input.gaugeRows > maxSwatchRows ||
         [input.arm, input.cuff, input.length].some(n => n * scale.cm < 3 || n * scale.cm > 150)) {
       throw new Error("Those measurements look unusual for an adult sleeve. Check the units, gauge and dimensions.");
     }
@@ -115,7 +120,7 @@
     const stRate = (startNow - plan.seam) / (2 * laidFlat);
     const rowRate = row / workedLength;
     const { swatch } = units[input.unit];
-    if (stRate * swatch < 2 || stRate * swatch > 100 || rowRate * swatch < 2 || rowRate * swatch > 100) {
+    if (stRate * swatch < 2 || stRate * swatch > 100 || rowRate * swatch < 2 || rowRate * swatch > maxSwatchRows) {
       throw new Error("The measured gauge looks unusual. Check that you measured flat width and length in the selected units, excluding the cuff band.");
     }
     const raw = (input.direction === "bottom" ? plan.armTarget : plan.cuffTarget) * stRate;
@@ -131,7 +136,7 @@
       steps: [...plan.steps.filter(step => step.row <= row), ...steps] };
   }
 
-  const math = { units, repeatOptions, fitPair, schedule, stitchesAt, calculate, checkpoints, recalculate };
+  const math = { units, maxCheckpointRows, repeatOptions, fitPair, schedule, stitchesAt, calculate, checkpoints, recalculate };
   if (typeof module !== "undefined" && module.exports) module.exports = math;
   else root.SleeveMath = math;
 })(globalThis);

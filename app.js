@@ -302,7 +302,7 @@ function compareFit() {
   const { unit } = current.input;
   const expectedWidth = check.width;
   const within = Math.abs(width - expectedWidth) * math.units[unit].cm <= 1 && Math.abs(rows - check.row) <= 2;
-  const maxRows = current.plan.totalRows + Math.max(2, Math.ceil(current.plan.totalRows * 0.1));
+  const maxRows = math.maxCheckpointRows(current.input);
   const validRows = Number.isInteger(rows) && rows >= 1 && rows <= maxRows;
   const validWidth = width > 0 && width <= expectedWidth * 2.5;
   const valid = validRows && validWidth;

@@ -39,6 +39,15 @@ test("inch gauge uses four inches and flags infeasible or dense schedules", () =
   assert.equal(m.schedule(20, 28, 0, 5).dense, true);
 });
 
+test("checkpoint row bounds allow a realistic overrun but reject impossible counts", () => {
+  const input = { ...sample, length: 42 };
+  const p = m.calculate(input);
+  assert.equal(p.totalRows, 50);
+  assert.ok(56 <= m.maxCheckpointRows(input));
+  assert.ok(999 > m.maxCheckpointRows(input));
+  assert.ok(999 > m.maxCheckpointRows({ ...input, unit: "in", length: 42 / 2.54 }));
+});
+
 test("first checkpoint precedes other checks; revision preserves rows already worked", () => {
   const p = m.calculate(sample);
   const [first, halfway, last] = m.checkpoints(p);
