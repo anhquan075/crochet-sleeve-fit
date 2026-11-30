@@ -81,11 +81,12 @@
     const total = source.match(/\b(?:total\s+(?:rounds?|rows?)\s*[:=–-]?\s*(\d+)|(\d+)\s+(rounds?|rows?)\s+(?:total|in all))\b/i);
     if (total) out.rounds = Number(total[1] || total[2]);
     if (total && /round/i.test(total[0])) out.construction = "round";
-    const repeat = source.match(/\b(?:stitch\s+)?(?:multiple|repeat)\s+of\s+(\d+)\b(?:\s*\(?\s*\+\s*(\d+)\b)?/i)
-      || source.match(/\b(?:stitch\s+)?(?:multiple|repeat)\s*[:=]\s*(\d+)\s*\+\s*(\d+)\b/i);
+    const repeats = source.matchAll(/\b(?:stitch\s+)?(?:multiple|repeat)(?:\s+of\s+(\d+)\b(?:[ \t]*\(?[ \t]*\+[ \t]*(\d+)\b)?|\s*[:=]\s*(\d+)\s*\+\s*(\d+)\b)/gi);
+    const repeat = [...repeats].find(match =>
+      !/^(?:[.,]\d|[ \t]*\)?[ \t]*[- ]?[ \t]*(?:rows?|rnds?|rounds?|times?)\b)/i.test(source.slice(match.index + match[0].length)));
     if (repeat) {
-      out.multiple = Number(repeat[1]);
-      out.extra = Number(repeat[2] || 0);
+      out.multiple = Number(repeat[1] || repeat[3]);
+      out.extra = Number(repeat[2] || repeat[4] || 0);
     }
     return validate(out);
   }
