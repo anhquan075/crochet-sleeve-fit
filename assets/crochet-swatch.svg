@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="205" viewBox="0 0 260 205">
+  <defs>
+    <linearGradient id="fiber" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#e9eea4"/>
+      <stop offset=".42" stop-color="#cedb78"/>
+      <stop offset=".72" stop-color="#a5b753"/>
+      <stop offset="1" stop-color="#788c36"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fcffd0" stop-opacity=".25"/>
+      <stop offset=".65" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#354715" stop-opacity=".6"/>
+    </linearGradient>
+    <pattern id="loops" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(-1)">
+      <rect width="24" height="24" fill="#6d7f39"/>
+      <path d="M0 23C5 12 11 13 12 7S5 1 1 7m12 16C18 12 24 13 24 7S17 1 13 7M6 8q9 2 3 11m9-11q9 2 3 11M-4 23q8-7 17 0t16 0" fill="none" stroke="#57682c" stroke-width="6.6" stroke-linecap="round"/>
+      <path d="M0 22C5 11 11 12 12 6S5 0 1 6m12 16C18 11 24 12 24 6S17 0 13 6M6 7q9 2 3 11m9-11q9 2 3 11M-4 22q8-7 17 0t16 0" fill="none" stroke="url(#fiber)" stroke-width="4.7" stroke-linecap="round"/>
+      <path d="M0 21C5 10 11 11 12 5S5-1 1 5m12 16C18 10 24 11 24 5S17-1 13 5M6 6q9 2 3 11m9-11q9 2 3 11M-4 21q8-7 17 0t16 0" fill="none" stroke="#f5f6bf" stroke-opacity=".55" stroke-width=".75" stroke-linecap="round"/>
+      <path d="m3 7 3 2m8-6 2 2m5 6 3 2m-9 2 3 2m-13 0 2 2m13 3 2 2" stroke="#eff2b4" stroke-width=".6" opacity=".7"/>
+    </pattern>
+    <path id="cloth" d="M19 15q9-3 16-1l15-1 13 1 15-2 13 1 16-2 15 2 15-1 15 1 14-2 15 2 13-1 15 1q8 1 11 8l1 18-1 16 2 16-1 15 1 19-1 16 1 19-2 14q1 8-8 10l-16 1-13-1-15 2-16-2-15 1-14-1-16 2-15-1-13 2-15-1-16 1-15-1-11 1q-9-1-10-8l1-15-2-18 1-16-1-17 1-18-2-16 1-16-1-15q0-9 9-10z"/>
+  </defs>
+  <path d="M210 157c38-12 44 17 21 28-27 14-45-13-22-16 13-2 33 11 45 14" fill="none" stroke="#718647" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M210 156c38-12 44 17 21 28-27 14-45-13-22-16 13-2 33 11 45 14" fill="none" stroke="#ccd883" stroke-width="1.8" stroke-linecap="round"/>
+  <use href="#cloth" transform="translate(2 7)" fill="#263715" opacity=".17"/>
+  <use href="#cloth" fill="url(#loops)" stroke="#849944" stroke-width="2"/>
+  <use href="#cloth" fill="url(#shade)"/>
+  <use href="#cloth" fill="none" stroke="#e2eaa2" stroke-width="1.1" stroke-dasharray="6 3" opacity=".72"/>
+</svg>

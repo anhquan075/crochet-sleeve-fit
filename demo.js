@@ -25,8 +25,11 @@
     const demo = sleeveGeometry(plan, 14, 306, 56, 0.85);
     const story = sleeveGeometry(plan, 43, 477, 135, 2);
     byId("demo-outline").setAttribute("d", demo.outline);
-    byId("story-outline").setAttribute("d", story.outline);
-    byId("story-seams").setAttribute("d", [0.05, 0.95].map(story.crossSection).join(" "));
+    const seams = [0.05, 0.95].map(story.crossSection).join(" ");
+    for (const id of ["story", "finish"]) {
+      byId(id + "-outline").setAttribute("d", story.outline);
+      byId(id + "-seams").setAttribute("d", seams);
+    }
     const marks = checkpoints.map(({ number, row }) => {
       const progress = row / plan.totalRows;
       byId("story-pin-" + number).setAttribute("transform", `translate(${story.point(progress).x} 0)`);
