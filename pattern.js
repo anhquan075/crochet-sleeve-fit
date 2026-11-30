@@ -53,9 +53,12 @@
         .split(/(?:\.\s|,\s(?=[a-z])|\b(?:cuff|wrist|upper[ -]arm|armhole|(?:sleeve )?length|total|repeat)\s*:)/i)[0];
       if (!line) continue;
       const size = number + "\\s*" + unit;
-      const explicit = key !== "length" && line.match(new RegExp(size + "\\s*(?:in\\s+)?(?:circumference|around)\\b", "i"));
+      const span = number + "(?:\\s*" + unit + ")?\\s*(?:[-–—]|\\bto\\b)\\s*" + size;
+      const circumference = "\\s*(?:in\\s+)?(?:circumference|around)\\b";
+      const explicit = key !== "length" && line.match(new RegExp(size + circumference, "i"));
+      const explicitRange = key !== "length" && new RegExp(span + circumference, "i").test(line);
       const measure = explicit || line.match(new RegExp(size, "i"));
-      const range = new RegExp(number + "(?:\\s*" + unit + ")?\\s*(?:[-–—]|\\bto\\b)\\s*" + number + "\\s*" + unit, "i").test(line);
+      const range = explicitRange || (!explicit && new RegExp("^" + span, "i").test(line));
       if (range) ranges.push(key);
       const dimension = explicit || measure?.index === 0;
       if (measure && dimension && !range && (explicit || (!/\b(?:flat|across|diameter)\b/i.test(line) &&

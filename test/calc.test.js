@@ -27,6 +27,11 @@ test("pattern reader keeps fractions and decimal commas but skips size ranges", 
     { unit: "in", cuff: 7.5, length: 8.071 });
   assert.deepEqual(ranges, ["arm"]);
   assert.deepEqual(pattern.extract("Cuff: 7¼ in; Armhole: 9¾ in"), { unit: "in", cuff: 7.25, arm: 9.75 });
+  const cuffRanges = [];
+  assert.deepEqual(pattern.extract("Cuff: 20 cm (ribbing: 4–5 cm)", cuffRanges), { unit: "cm", cuff: 20 });
+  assert.deepEqual(cuffRanges, []);
+  assert.deepEqual(pattern.extract("Cuff width: 10 cm (18–22 cm around)", cuffRanges), {});
+  assert.deepEqual(cuffRanges, ["cuff"]);
 });
 
 test("pattern reader distinguishes stitch multiples from repeat instructions", () => {
