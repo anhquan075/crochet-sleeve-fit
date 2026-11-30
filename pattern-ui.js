@@ -26,11 +26,14 @@
   let reference;
   let facts;
   let patternVersion = 0;
+  const rangeMessages = ranges => ranges.map(key => values[key] + ": conflicting values or range found, enter your size.");
 
   function preview(candidate, origin) {
     const ranges = [];
-    pattern.extract(source.value, ranges);
+    const local = pattern.extract(source.value, ranges);
     candidate = { ...candidate };
+    if (local.construction) candidate.construction = local.construction;
+    else delete candidate.construction;
     for (const key of ranges) delete candidate[key];
     suggestion = candidate;
     suggestionRanges = ranges;
@@ -45,7 +48,7 @@
     byId("pattern-preview").hidden = !list.children.length;
     const status = list.children.length ? origin + " Check each number before using it."
       : "No usable sleeve numbers found. Try labelled values or use the JSON option.";
-    message("pattern-status", ranges.map(key => values[key] + ": range found, enter your size.").concat(status).join(" "));
+    message("pattern-status", rangeMessages(ranges).concat(status).join(" "));
   }
 
   function patternPrompt(text) {
@@ -168,7 +171,7 @@
     prefill(reference, fields, suggestionRanges);
     byId("pattern-preview").hidden = true;
     byId("pattern-clear").hidden = false;
-    message("pattern-status", suggestionRanges.map(key => values[key] + ": range found, enter your size.")
+    message("pattern-status", rangeMessages(suggestionRanges)
       .concat("Applied. Check the planner and add any missing numbers.").join(" "));
     fields.gaugeSt.focus();
   });

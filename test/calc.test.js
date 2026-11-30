@@ -8,7 +8,7 @@ const sample = { unit: "cm", gaugeSt: 17, gaugeRows: 12, cuff: 52, arm: 60, leng
 
 test("pattern reader extracts labelled sleeve values and converts the swatch", () => {
   assert.deepEqual(pattern.extract(
-    "Gauge: 8.5 sts × 6 rows over 5 cm\nCuff: 20 cm (34 sts); Armhole: 38 cm (64 sts)\nSleeve length: 42 cm\n50 rounds total. Stitch repeat: 6 + 2"),
+    "Gauge: 8.5 sts × 6 rows over 5 cm\nCuff: 20 cm (34 sts); Armhole: 38 cm (64 sts)\nSleeve length: 42 cm\n50 rounds total. Stitch repeat: 6 + 2\nWork in the round"),
   { unit: "cm", construction: "round", gaugeSt: 17, gaugeRows: 12, cuffSts: 34, armSts: 64, cuff: 20,
     arm: 38, length: 42, rounds: 50, multiple: 6, extra: 2 });
   assert.deepEqual(pattern.extract("Gauge: 16 stitches per 4 inches; Cuff: 20.32 cm\nWork 8 rounds"), { unit: "in", gaugeSt: 16, cuff: 8 });
@@ -29,7 +29,7 @@ test("pattern reader extracts labelled sleeve values and converts the swatch", (
   assert.deepEqual(pattern.extract("Cuff: 34 sts (20 cm)"), { unit: "cm", cuffSts: 34, cuff: 20 });
   assert.deepEqual(pattern.extract("Sleeve length: 50 rows (42 cm)"), { unit: "cm", length: 42, rounds: 50 });
   assert.deepEqual(pattern.extract("Sleeve length: 16½ in (48 rnds)"),
-    { unit: "in", construction: "round", length: 16.5, rounds: 48 });
+    { unit: "in", length: 16.5, rounds: 48 });
 });
 
 test("pattern reader keeps fractions and decimal commas but skips size ranges", () => {
@@ -49,8 +49,10 @@ test("pattern reader keeps fractions and decimal commas but skips size ranges", 
   assert.deepEqual(stitchedRanges, ["cuff", "arm"]);
   const stitchCountRanges = [];
   assert.deepEqual(pattern.extract("Cuff: 34–38 sts", stitchCountRanges), {});
-  assert.deepEqual(stitchCountRanges, ["cuff"]);
-  assert.deepEqual(pattern.extract("Total rows: 50–54"), {});
+  assert.deepEqual(stitchCountRanges, ["cuffSts"]);
+  const rowRanges = [];
+  assert.deepEqual(pattern.extract("Total rows: 50–54", rowRanges), {});
+  assert.deepEqual(rowRanges, ["rounds"]);
   assert.deepEqual(pattern.extract("50 to 54 rows in all"), {});
 });
 
@@ -62,6 +64,24 @@ test("pattern reader distinguishes stitch multiples from repeat instructions", (
   assert.deepEqual(pattern.extract("Use a repeat of 4 + 1 sts"), { multiple: 4, extra: 1 });
   assert.deepEqual(pattern.extract("Body plus seam: 64 + 2 sts"), {});
   assert.deepEqual(pattern.extract("Stitch multiple: 6 + 2"), { multiple: 6, extra: 2 });
+  assert.deepEqual(pattern.extract("Stitch multiple of 6\n(+2)"), { multiple: 6, extra: 2 });
+});
+
+test("pattern reader separates whole-sleeve values from sub-parts and conflicting candidates", () => {
+  assert.deepEqual(pattern.extract("Sleeve length: 50 rows including 5 cm of ribbing"), { rounds: 50 });
+  assert.deepEqual(pattern.extract("Sleeve length: 42 cm including cuff ribbing (8 rounds)"), { unit: "cm", length: 42 });
+  assert.deepEqual(pattern.extract("Sleeve length: 42 cm; Cuff ribbing: 8 rounds total"), { unit: "cm", length: 42 });
+  assert.deepEqual(pattern.extract("Armhole: 38 cm (arm 32 cm around) (64 sts)"), { unit: "cm", arm: 38, armSts: 64 });
+  const ranges = [];
+  assert.deepEqual(pattern.extract("Cuff circumference: 20 cm (34–38 sts depending on gauge)", ranges),
+    { unit: "cm", cuff: 20 });
+  assert.deepEqual(ranges, ["cuffSts"]);
+  assert.deepEqual(pattern.extract("Cuff: 34sts"), { cuffSts: 34 });
+  assert.deepEqual(pattern.extract("Cuff: 20 cm around the wrist (34 sts)"), { unit: "cm", cuffSts: 34, cuff: 20 });
+  const ambiguous = [];
+  assert.deepEqual(pattern.extract("Cuff: 20 cm or 22 cm (34 sts or 38 sts)\nSleeve length: 50 rows or 54 rows", ambiguous), {});
+  assert.deepEqual(ambiguous, ["cuff", "cuffSts", "rounds"]);
+  assert.deepEqual(pattern.extract("Construction: flat; Sleeve length: 48 rounds"), { construction: "flat", rounds: 48 });
 });
 
 test("pattern JSON accepts only supported, bounded inputs and flags calculator mismatches", () => {
