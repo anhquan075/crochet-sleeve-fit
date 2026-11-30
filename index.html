@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="styles.css">
   <script src="icons.js" defer></script>
   <script src="calc.js" defer></script>
+  <script src="pattern.js" defer></script>
+  <script src="pattern-ui.js" defer></script>
   <script src="app.js" defer></script>
   <script src="demo.js" defer></script>
 </head>
@@ -88,6 +90,32 @@
     <section id="planner" class="planner" aria-labelledby="planner-title">
       <div class="wrap">
         <h2 id="planner-title">Build your sleeve plan</h2>
+        <details id="pattern-reader" class="card pattern-card">
+          <summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-swatch"/></svg> Read sleeve numbers from a pattern</summary>
+          <p><strong>Counts come from math, not AI.</strong> Review any suggested inputs before applying them.</p>
+          <label>Free or self-written sleeve text
+            <textarea id="pattern-source" rows="4" maxlength="8000" placeholder="Gauge: 17 sts and 12 rows per 10 cm&#10;Cuff: 20 cm (34 sts)&#10;Armhole: 38 cm (64 sts)"></textarea>
+          </label>
+          <p class="hint">Paste just the sleeve for your size. Don’t paste purchased patterns. Text stays here unless you copy it to your own AI service.</p>
+          <div class="actions">
+            <button id="pattern-read" class="button" type="button">Read labelled numbers</button>
+            <button id="pattern-ai" class="button secondary" type="button">Read with Chrome AI</button>
+          </div>
+          <details class="field-help">
+            <summary>Use your own ChatGPT or Gemini</summary>
+            <p>Copy the prompt, paste it into your AI tool, then paste its JSON answer below.</p>
+            <button id="pattern-copy" class="button secondary" type="button">Copy pattern prompt</button>
+            <label>Pattern JSON answer<textarea id="pattern-json" rows="3" maxlength="8000"></textarea></label>
+            <button id="pattern-import" class="button secondary" type="button">Review JSON answer</button>
+          </details>
+          <p id="pattern-status" class="hint" role="status"></p>
+          <div id="pattern-preview" class="notice" hidden>
+            <strong>Check these against your pattern</strong>
+            <ul id="pattern-values"></ul>
+            <button id="pattern-confirm" class="button" type="button">Confirm and fill planner</button>
+          </div>
+          <button id="pattern-clear" class="button secondary" type="button" hidden>Clear pattern comparison</button>
+        </details>
         <form id="planner-form" class="workspace card" method="post">
           <fieldset>
             <legend><span class="step">1</span> Blocked swatch</legend>
@@ -162,6 +190,21 @@
         <small>For the whole garment.</small>
       </div>
       <div id="plan-body"></div>
+      <div id="pattern-checks" class="notice" hidden></div>
+      <section id="explanation" class="result-block no-print" aria-labelledby="explanation-title">
+        <h3 id="explanation-title">Why these counts?</h3>
+        <p class="hint">Counts come from math, not AI. This only explains your existing plan.</p>
+        <button id="explain-ai" class="button secondary" type="button">Explain why</button>
+        <details class="field-help">
+          <summary>Use your own ChatGPT or Gemini</summary>
+          <p>Copy the prompt, paste it into your AI tool, then paste its JSON answer below.</p>
+          <button id="explain-copy" class="button secondary" type="button">Copy explanation prompt</button>
+          <label>Explanation JSON answer<textarea id="explain-json" rows="3" maxlength="8000"></textarea></label>
+          <button id="explain-import" class="button secondary" type="button">Check explanation</button>
+        </details>
+        <p id="explain-status" class="hint" role="status"></p>
+        <p id="explain-output" class="notice" hidden></p>
+      </section>
       <section id="report" class="report" aria-labelledby="report-title">
         <h3 id="report-title">Report a fit checkpoint</h3>
         <form id="checkpoint-form" method="post">

@@ -228,6 +228,7 @@ function renderResult(focus = false) {
       " " + unit + " flat</strong></p></li>").join("") + "</ol></div>";
 
   $("#result").hidden = false;
+  window.SleevePatternUI.showPlan(current);
   const select = report.elements.checkpoint;
   select.replaceChildren(...checks.map(({ number, row }) => new Option(number + " · " + title[number - 1] + " (" + rowName.toLowerCase() + " " + row + ")", number)));
   for (const element of report.querySelectorAll("[data-unit]")) element.textContent = unit;
@@ -240,12 +241,12 @@ function renderResult(focus = false) {
   }
 }
 
-function withQueueLock(name, run) {
-  return navigator.locks ? navigator.locks.request(queueKey + ":" + name, run) : run();
+function withLock(key, run) {
+  return navigator.locks ? navigator.locks.request(key, run) : run();
 }
 
 function updateQueue(update) {
-  return withQueueLock("update", () => write(queueKey, update(read(queueKey, []))));
+  return withLock(queueKey + ":update", () => write(queueKey, update(read(queueKey, []))));
 }
 
 async function queueEvent(project, type, fields) {
@@ -287,7 +288,7 @@ async function sendQueue() {
   message("#delivery-text", "Sending test data…");
   $("#delivery").hidden = false;
   try {
-    await withQueueLock("send", sendQueuedEvents);
+    await withLock(queueKey + ":send", sendQueuedEvents);
     message("#delivery-text", "Test data sent. Thank you!");
   } catch {
     message("#delivery-text", persistent
@@ -301,6 +302,18 @@ function save() {
   write(projectKey(current.id), current);
   write(lastKey, current.id);
 }
+
+planner.addEventListener("clear-pattern-comparison", () => {
+  if (!current) return;
+  const key = projectKey(current.id);
+  delete current.patternReference;
+  void withLock(key, () => {
+    const saved = read(key, null);
+    if (!saved || !Object.hasOwn(saved, "patternReference")) return;
+    const { patternReference, ...project } = saved;
+    write(key, project);
+  });
+});
 
 function fullPlanEvent(project, type, fields = {}) {
   const { input, plan } = project;
@@ -397,7 +410,8 @@ planner.addEventListener("submit", event => {
     return;
   }
   const id = crypto.randomUUID().slice(0, 8);
-  current = { id, input, plan, source, checks: fitTargets(plan), reported: [] };
+  current = { id, input, plan, source, checks: fitTargets(plan), reported: [],
+    patternReference: window.SleevePatternUI.reference() };
   report.reset();
   save();
   history.replaceState(null, "", planLink());
@@ -495,6 +509,7 @@ const saved = requested || read(lastKey, null);
 if (saved && /^[0-9a-f]{8}$/.test(saved)) current = read(projectKey(saved), null);
 if (current) {
   savedForm(current.input);
+  window.SleevePatternUI.restoreReference(current.patternReference);
   renderResult(Boolean(requested));
 } else {
   controls();

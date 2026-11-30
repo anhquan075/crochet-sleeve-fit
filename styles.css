@@ -120,6 +120,12 @@ details p:last-child { margin-bottom: 0; }
 .card { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-2); min-width: 0; padding: clamp(1rem, 3.6vw, 2.6rem); }
 .card h2 { margin-top: .6rem; }
 .field-help { margin-top: .6rem; font-size: .9rem; color: var(--muted); }
+.pattern-card { max-width: 54rem; margin: var(--space-4) 0; padding: var(--space-4); }
+.pattern-card > summary { font-weight: 750; }
+.pattern-card > summary .icon { color: var(--accent); }
+.pattern-card > p:first-of-type, .pattern-card label, #explanation .field-help label { margin-top: var(--space-3); }
+.pattern-card .field-help label + button, #explanation .field-help label + button { margin-top: var(--space-2); }
+#pattern-status:empty, #explain-status:empty { display: none; }
 .muted, .hint { color: var(--muted); }
 .hint { font-size: .9rem; margin: .65rem 0; overflow-wrap: anywhere; }
 fieldset { min-width: 0; border: 0; margin: 1.65rem 0; padding: 1rem 0 0; border-top: 1px solid var(--line); }
