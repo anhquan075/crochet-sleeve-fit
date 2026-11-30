@@ -97,6 +97,11 @@
     firstShapingRow: /\bfirst shaping (?:row|round)\s*[:=]?\s*$/i,
     stitchChange: /\bstitch change\s*[:=]?\s*$/i,
     checkpoints: /\b(?:checkpoint (?:row|round)|check at (?:row|round))\s*[:=]?\s*$/i,
+    rawCuffTarget: /\braw cuff target\s*[:=]?\s*$/i,
+    rawArmholeTarget: /\braw armhole target\s*[:=]?\s*$/i,
+    stitchMultiple: /\bstitch multiple\s*[:=]?\s*$/i,
+    extraStitches: /\bextra stitches\s*[:=]?\s*$/i,
+    shapingRowLimit: /\bshaping (?:row|round) limit\s*[:=]?\s*$/i,
   };
 
   function guardExplanation(answer, facts) {

@@ -58,7 +58,7 @@
   }
 
   function explanationPrompt(currentFacts) {
-    return 'Explain this deterministic crochet sleeve calculation in plain English in at most three sentences. Do not write a pattern or recommend new counts. Only quote numbers with their matching label immediately before the number, e.g. "cuff stitches: VALUE". Use these exact labels: cuff stitches, armhole stitches, total rows, shaping rows, first shaping row, stitch change, checkpoint row. Do not spell out numbers. Return only JSON with one string key "explanation".\nPLAN: ' + JSON.stringify(currentFacts);
+    return 'Explain this deterministic crochet sleeve calculation in plain English in at most three sentences. Do not write a pattern or recommend new counts. The raw targets are before repeat and shaping constraints; rowLimited tells you if available rows affected the fit. Only quote numbers with their matching label immediately before the number, e.g. "cuff stitches: VALUE". Use these exact labels: cuff stitches, armhole stitches, total rows, shaping rows, first shaping row, stitch change, checkpoint row, raw cuff target, raw armhole target, stitch multiple, extra stitches, shaping row limit. Do not spell out numbers. Return only JSON with one string key "explanation".\nPLAN: ' + JSON.stringify(currentFacts);
   }
 
   async function promptOnDevice(prompt) {
@@ -214,6 +214,10 @@
         totalRows: plan.totalRows, shapingRows: plan.steps.length,
         firstShapingRow: plan.steps[0]?.row, stitchChange: plan.steps[0]?.delta,
         checkpoints: checks.map(check => check.row),
+        rawCuffTarget: Number((plan.cuffTarget * plan.stRate).toFixed(2)),
+        rawArmholeTarget: Number((plan.armTarget * plan.stRate).toFixed(2)),
+        stitchMultiple: input.multiple, extraStitches: input.extra,
+        shapingRowLimit: plan.totalRows - (plan.revisedAt || 1), rowLimited: plan.rowLimited,
         direction: input.direction, construction: input.construction,
       };
       message("explain-output", "");

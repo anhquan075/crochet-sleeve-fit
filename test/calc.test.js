@@ -44,7 +44,8 @@ test("pattern JSON accepts only supported, bounded inputs and flags calculator m
 });
 
 test("AI explanation guard rejects unseen numeric forms and permits existing values", () => {
-  const facts = { cuffStitches: 36, armholeStitches: 68, totalRows: 50, stitchChange: 2, checkpoints: [6, 25, 50] };
+  const facts = { cuffStitches: 36, armholeStitches: 68, totalRows: 50, stitchChange: 2, checkpoints: [6, 25, 50],
+    rawCuffTarget: 35.7, rawArmholeTarget: 68.4, stitchMultiple: 4, extraStitches: 0, shapingRowLimit: 49 };
   const check = explanation => pattern.guardExplanation(JSON.stringify({ explanation }), facts);
   assert.equal(check("The cuff starts at 36 and the armhole ends at 68. Check at round 6."), "The cuff starts at 36 and the armhole ends at 68. Check at round 6.");
   assert.equal(check("Use the shaping schedule to widen the sleeve."), "Use the shaping schedule to widen the sleeve.");
@@ -52,6 +53,9 @@ test("AI explanation guard rejects unseen numeric forms and permits existing val
   assert.equal(check("Cuff stitches: 50. Armhole stitches: 68."), null);
   assert.equal(check("36 stitches should work."), null);
   assert.equal(check("Total rows: 50. Stitch change: 2."), "Total rows: 50. Stitch change: 2.");
+  const constraints = "Raw cuff target: 35.7; raw armhole target: 68.4. Stitch multiple: 4; extra stitches: 0; shaping row limit: 49.";
+  assert.equal(check(constraints), constraints);
+  assert.equal(check("Raw cuff target: 68.4."), null);
   for (const unsupported of ["64", "6/2", "fifty-one", "VIII", "٥١", "50.1", "−2", "minus 2", "6e2", "²3"]) {
     assert.equal(check("Stitch change: " + unsupported + "."), null, unsupported);
   }
