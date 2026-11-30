@@ -24,10 +24,11 @@ function read(key, fallback) {
 }
 
 function write(key, value) {
-  memory.set(key, value);
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    memory.delete(key);
   } catch {
+    memory.set(key, value);
     persistent = false;
   }
 }
@@ -233,16 +234,39 @@ function renderResult(focus = false) {
   }
 }
 
-function queueEvent(project, type, fields) {
-  const queue = read(queueKey, []);
+function withQueueLock(name, run) {
+  return navigator.locks ? navigator.locks.request(queueKey + ":" + name, run) : run();
+}
+
+function updateQueue(update) {
+  return withQueueLock("update", () => write(queueKey, update(read(queueKey, []))));
+}
+
+async function queueEvent(project, type, fields) {
   const timestamp = new Date().toISOString();
-  queue.push({
+  const event = {
     event_id: crypto.randomUUID(), event: type, project_id: project.id, source: project.source, timestamp,
     _subject: "Sleeve Fit Lab: " + type + " (" + project.id + ")",
     _template: "table", _captcha: "false", ...fields,
-  });
-  write(queueKey, queue);
+  };
+  await updateQueue(queue => [...queue, event]);
   void flush();
+}
+
+async function sendQueuedEvents() {
+  for (;;) {
+    const [event] = read(queueKey, []);
+    if (!event) return;
+    const response = await fetch("https://formsubmit.co/ajax/" + FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(event),
+      signal: AbortSignal.timeout(12000),
+    });
+    const result = await response.json();
+    if (!response.ok || ![true, "true"].includes(result.success)) throw new Error("Submission not accepted");
+    await updateQueue(queue => queue.filter(item => item.event_id !== event.event_id));
+  }
 }
 
 async function flush() {
@@ -252,18 +276,7 @@ async function flush() {
   message("#delivery-text", "Sending test data…");
   $("#delivery").hidden = false;
   try {
-    while (read(queueKey, []).length) {
-      const [event] = read(queueKey, []);
-      const response = await fetch("https://formsubmit.co/ajax/" + FORM_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(event),
-        signal: AbortSignal.timeout(12000),
-      });
-      const result = await response.json();
-      if (!response.ok || ![true, "true"].includes(result.success)) throw new Error("Submission not accepted");
-      write(queueKey, read(queueKey, []).filter(item => item.event_id !== event.event_id));
-    }
+    await withQueueLock("send", sendQueuedEvents);
     message("#delivery-text", "Test data sent. Thank you!");
   } catch {
     message("#delivery-text", persistent
