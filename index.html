@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Try a free crochet sleeve fit test. Turn your blocked swatch and measurements into a row plan for one drop-shoulder sleeve.">
-  <meta name="theme-color" content="#f6f1e7">
+  <meta name="theme-color" content="#f7f3ff">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <title>Sleeve Fit Lab · Drop-shoulder crochet test</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="icons.js" defer></script>
   <script src="calc.js" defer></script>
   <script src="app.js" defer></script>
   <script src="demo.js" defer></script>
@@ -18,10 +19,10 @@
     <div class="wrap mast-inner">
       <a class="skip" href="#planner">Skip to planner</a>
       <a class="wordmark nav__logo" href="./">
-        <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="currentColor"/><path d="M9 18c0-7 9-7 9 0s9 7 9 0-9-7-9 0-9 7-9 0Zm9-7v14" fill="none" stroke="#f6f1e7" stroke-width="1.55" stroke-linecap="round"/></svg>
+        <span class="brand-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-loop"/></svg></span>
         Sleeve Fit Lab
       </a>
-      <nav aria-label="Page sections"><a href="#how">How it works</a><a href="#planner">The planner <span aria-hidden="true">↗</span></a></nav>
+      <nav aria-label="Page sections"><a href="#how">How it works</a><a href="#planner">The planner</a></nav>
     </div>
   </header>
   <main>
@@ -30,11 +31,11 @@
         <div class="hero-copy">
           <h1 id="hero-title">Calculate your crochet sleeve.</h1>
           <p class="intro">Enter your swatch and measurements. Get stitches for every row of a drop-shoulder sleeve.</p>
-          <a class="button" id="demo-transfer" href="#planner">Use my real numbers <span aria-hidden="true">→</span></a>
-          <p class="scope">Free · 18+ · No pattern upload</p>
+          <a class="button" id="demo-transfer" href="#planner">Use my real numbers <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></a>
+          <p class="scope chip">Free · 18+ · No pattern upload</p>
         </div>
         <div class="draft-board" id="sleeve-demo" aria-labelledby="demo-title" data-visual>
-          <h2 id="demo-title">Try the sleeve demo</h2>
+          <h2 id="demo-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-sleeve"/></svg> Try the sleeve demo</h2>
           <div class="demo-inputs">
             <label for="demo-gauge">Gauge <span aria-hidden="true"><b id="demo-gauge-value">17</b> sts/10 cm</span></label>
             <input id="demo-gauge" type="range" min="12" max="24" value="17" aria-describedby="demo-assumptions">
@@ -43,7 +44,7 @@
             <label for="demo-cuff">Cuff <span aria-hidden="true"><b id="demo-cuff-value">20</b> cm</span></label>
             <input id="demo-cuff" type="range" min="15" max="28" value="20">
           </div>
-          <div class="demo-arrow" aria-hidden="true">↓</div>
+          <div class="demo-arrow"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></div>
           <div class="sample-sheet">
             <div class="demo-counts" aria-live="polite" aria-atomic="true">
               <dl>
@@ -57,12 +58,12 @@
               <title id="demo-drawing-title">Sleeve shape from cuff to armhole, with three fit checks</title>
               <defs>
                 <pattern id="demo-texture" width="12" height="12" patternUnits="userSpaceOnUse">
-                  <rect width="12" height="12" fill="#f2c0a6"/>
-                  <path d="M2 5q4 7 8 0" fill="none" stroke="#a03b23" stroke-opacity=".22"/>
+                  <rect width="12" height="12" fill="var(--clay)"/>
+                  <path d="M2 5q4 7 8 0" fill="none" stroke="var(--accent-dark)" stroke-opacity=".24"/>
                 </pattern>
               </defs>
               <path id="demo-outline" d="M14 39 306 21V91L14 73Z" fill="url(#demo-texture)"/>
-              <path id="demo-check-lines" d="M49 37v38m111-45v52m146-61v70" fill="none" stroke="#7e2c19" stroke-width="2" stroke-dasharray="4 3"/>
+              <path id="demo-check-lines" d="M49 37v38m111-45v52m146-61v70" fill="none" stroke="var(--accent-dark)" stroke-width="2" stroke-dasharray="4 3"/>
             </svg>
           </div>
           <details class="demo-help">
@@ -77,9 +78,9 @@
       <div class="wrap">
         <h2 id="how-title">How it works</h2>
         <ol class="workflow">
-          <li>Enter your swatch and measurements.</li>
-          <li>Follow your stitch counts row by row.</li>
-          <li>Check the fit three times.</li>
+          <li><span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-swatch"/></svg></span> Enter your swatch and measurements.</li>
+          <li><span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-sleeve"/></svg></span> Follow your stitch counts row by row.</li>
+          <li><span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-fit"/></svg></span> Check the fit three times.</li>
         </ol>
       </div>
     </section>
@@ -133,16 +134,16 @@
               <label>Swatch blocked?<select name="swatch" required><option value="">Select one</option><option>Yes</option><option>Not yet</option></select></label>
               <label class="wide">Rows undone last time sizing went wrong (optional)<input name="ripped" type="number" min="0" step="1" placeholder="e.g. 12"></label>
             </div>
-            <p id="privacy" class="hint">We collect your email, country, project answers and numbers to run the test and follow up. No body photos or pattern files. Submissions go to the organizer via FormSubmit and will be deleted after the test. Your plan is also saved in this browser. Questions or deletion requests: <a href="mailto:nguyenlequan02@gmail.com">nguyenlequan02@gmail.com</a>.</p>
+            <p id="privacy" class="hint">We collect your email, country, project answers and numbers to run the test and follow up. If you click the full-plan offer, we log that interest with your project. No body photos or pattern files. Submissions go to the organizer via FormSubmit and will be deleted after the test. Your plan is also saved in this browser. Questions or deletion requests: <a href="mailto:nguyenlequan02@gmail.com">nguyenlequan02@gmail.com</a>.</p>
             <label class="check"><input name="adult" type="checkbox" required> <span>I confirm I’m 18 or older.</span></label>
             <label class="check"><input name="consent" type="checkbox" required aria-describedby="privacy"> <span>I agree to share these details and be contacted about this fit test.</span></label>
           </fieldset>
           <p id="plan-error" class="notice" role="alert" hidden></p>
-          <button class="button" type="submit">Get my sleeve plan <span aria-hidden="true">→</span></button>
+          <button class="button" type="submit">Get my sleeve plan <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></button>
         </form>
         <details class="field-help">
           <summary>Test scope and stitch example</summary>
-          <p>This free test covers one sleeve. A full garment plan might cost $9 later; nothing is for sale here.</p>
+          <p>This free test covers one sleeve. A $7 full garment plan is not available yet.</p>
           <p>At 17 sts per 10 cm, 52 cm needs 88.4 sts. For a 6 + 2 repeat: 86 sts gives 50.6 cm; 92 sts gives 54.1 cm. Adding 2 sts eight times takes 86 to 102, but 102 does not match the repeat.</p>
         </details>
       </div>
@@ -152,10 +153,14 @@
       <h2 id="result-title" tabindex="-1">Your sleeve plan</h2>
       <p id="result-meta" class="muted"></p>
       <div class="actions">
-        <button id="copy-link" class="button secondary" type="button">Copy my plan link</button>
-        <button id="print-plan" class="button secondary" type="button">Print plan</button>
+        <button id="copy-link" class="button secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-link"/></svg> Copy my plan link</button>
+        <button id="print-plan" class="button secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-print"/></svg> Print plan</button>
       </div>
       <p class="hint no-print">Links work in this browser only. Print to share.</p>
+      <div class="plan-offer no-print">
+        <button id="full-plan" class="button" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-full"/></svg> Get full plan, $7</button>
+        <small>For the whole garment.</small>
+      </div>
       <div id="plan-body"></div>
       <section id="report" class="report" aria-labelledby="report-title">
         <h3 id="report-title">Report a fit checkpoint</h3>
@@ -180,12 +185,27 @@
     </section>
     <div id="delivery" class="wrap notice delivery" hidden><span id="delivery-text" role="status"></span> <button id="retry" type="button" hidden>Retry sending</button></div>
     <p id="page-status" class="wrap hint page-status" role="status"></p>
+    <dialog id="full-plan-dialog" class="card offer-dialog no-print" aria-labelledby="full-plan-title" aria-describedby="full-plan-description">
+      <form method="dialog" class="dialog-dismiss">
+        <button type="submit" class="button secondary icon-button" aria-label="Close"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"/></svg></button>
+      </form>
+      <span class="chip">Coming soon</span>
+      <h2 id="full-plan-title">The full plan isn’t ready yet</h2>
+      <p id="full-plan-description">The $7 plan will cover the whole garment. No payment was taken. Leave your email if you’d like a launch update.</p>
+      <form id="full-plan-signup" method="post">
+        <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+        <label class="check"><input name="consent" type="checkbox" required> <span>Email me when the full plan is available.</span></label>
+        <button class="button" type="submit">Notify me <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></button>
+      </form>
+      <p id="full-plan-status" class="hint" role="status" tabindex="-1" hidden></p>
+    </dialog>
   </main>
   <footer class="site-footer closing">
     <div class="wrap footer-inner">
       <strong>Sleeve Fit Lab</strong>
       <nav class="footer-links" aria-label="Footer">
         <a href="#planner">Back to the planner ↑</a>
+        <a href="design-system.html">Design system</a>
         <a href="mailto:nguyenlequan02@gmail.com">Contact</a>
       </nav>
     </div>

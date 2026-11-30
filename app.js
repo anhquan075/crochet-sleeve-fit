@@ -4,6 +4,8 @@ const math = window.SleeveMath;
 const $ = selector => document.querySelector(selector);
 const planner = $("#planner-form");
 const report = $("#checkpoint-form");
+const offerDialog = $("#full-plan-dialog");
+const offerSignup = $("#full-plan-signup");
 const params = new URLSearchParams(location.search);
 const source = (params.get("src") || "direct").slice(0, 80);
 const queueKey = "sleeve-fit:queue";
@@ -294,6 +296,33 @@ function save() {
   write(projectKey(current.id), current);
   write(lastKey, current.id);
 }
+
+function fullPlanEvent(project, type, fields = {}) {
+  const { input, plan } = project;
+  return queueEvent(project, type, {
+    ...input, start_stitches: plan.start, finish_stitches: plan.finish, total_rows: plan.totalRows,
+    offered_price_usd: 7, ...fields,
+  });
+}
+
+$("#full-plan").addEventListener("click", () => {
+  if (!current || offerDialog.open) return;
+  offerSignup.reset();
+  offerSignup.hidden = false;
+  message("#full-plan-status", "");
+  offerDialog.showModal();
+  void fullPlanEvent(current, "full_plan_interest");
+});
+
+offerSignup.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!current || offerSignup.hidden) return;
+  const { email, consent } = offerSignup.elements;
+  offerSignup.hidden = true;
+  await fullPlanEvent(current, "full_plan_waitlist", { email: email.value, launch_email_consent: consent.checked });
+  message("#full-plan-status", "Your request was saved. You can check delivery under your sleeve plan.");
+  $("#full-plan-status").focus();
+});
 
 function compareFit() {
   const check = current.checks.find(({ number }) => number === Number(report.elements.checkpoint.value));
