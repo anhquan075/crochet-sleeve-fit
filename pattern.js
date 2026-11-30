@@ -50,7 +50,8 @@
     for (const [key, label] of [["cuff", "cuff|wrist"], ["arm", "upper[ -]arm|armhole"], ["length", "sleeve length|length"]]) {
       const prefix = "\\b(?:" + label + ")\\s*(?:circumference|width|measures|around)?\\s*[:=–-]?\\s*(?=[(\\d¼½¾])";
       const line = source.match(new RegExp(prefix + "([^;\\n]+)", "i"))?.[1]
-        .split(/(?:\.\s|,\s(?=[a-z])|\b(?:cuff|wrist|upper[ -]arm|armhole|(?:sleeve )?length|total|repeat)\s*:)/i)[0];
+        .split(/(?:\.\s|,\s(?=[a-z])|\b(?:cuff|wrist|upper[ -]arm|armhole|(?:sleeve )?length|total|repeat)\s*:)/i)[0]
+        .replace(/^\(\s*/, "");
       if (!line) continue;
       const size = number + "\\s*" + unit;
       const span = number + "(?:\\s*" + unit + ")?\\s*(?:[-–—]|\\bto\\b)\\s*" + size;
