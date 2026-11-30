@@ -33,10 +33,37 @@ test("odd repeats select a compatible pair, exact and minimum repeats are handle
   assert.deepEqual(m.repeatOptions(2, 6, 4), { lower: null, upper: 4 });
 });
 
+test("equal fitting error favors a pair that does not undershoot the cuff", () => {
+  assert.deepEqual(m.fitPair(30, 35, 5, 0), { cuff: 30, arm: 40, error: 5 });
+  assert.deepEqual(m.fitPair(29, 35, 5, 0), { cuff: 25, arm: 35, error: 4 });
+});
+
+test("decimal fitting errors that differ only by floating-point noise tie", () => {
+  const pair = m.fitPair(29.99, 34.99, 5, 0);
+  assert.equal(pair.cuff, 30);
+  assert.equal(pair.arm, 30);
+});
+
 test("inch gauge uses four inches and flags infeasible or dense schedules", () => {
   assert.equal(m.calculate({ ...sample, unit: "in", cuff: 8, arm: 14, length: 17 }).totalRows, 51);
   assert.throws(() => m.schedule(20, 50, 0, 4), /enough rows/);
   assert.equal(m.schedule(20, 28, 0, 5).dense, true);
+});
+
+test("checkpoint row bounds allow a realistic overrun but reject impossible counts", () => {
+  const input = { ...sample, length: 42 };
+  const p = m.calculate(input);
+  assert.equal(p.totalRows, 50);
+  assert.ok(56 <= m.maxCheckpointRows(input));
+  assert.ok(999 > m.maxCheckpointRows(input));
+  assert.ok(999 > m.maxCheckpointRows({ ...input, unit: "in", length: 42 / 2.54 }));
+});
+
+test("a 56-row report for a 50-row checkpoint is valid but outside tolerance", () => {
+  const input = { ...sample, length: 42 };
+  const check = { row: 50, width: 20 };
+  assert.deepEqual(m.compareCheckpoint(input, check, 56, 20), { within: false, validRows: true, validWidth: true });
+  assert.equal(m.compareCheckpoint(input, check, 999, 20).validRows, false);
 });
 
 test("first checkpoint precedes other checks; revision preserves rows already worked", () => {
@@ -48,7 +75,7 @@ test("first checkpoint precedes other checks; revision preserves rows already wo
   assert.equal(changed.totalRows, 45);
   assert.equal((changed.finish - sample.extra) % sample.multiple, 0);
   assert.equal(changed.steps.at(-1).stitches, changed.finish);
-  assert.throws(() => m.recalculate(p, sample, p.totalRows + 1, 26, 6), /remaining plan/);
+  assert.throws(() => m.recalculate(p, sample, m.maxCheckpointRows(sample) + 1, 26, 6), /remaining plan/);
 });
 
 test("a sleeve that is still short at the last planned row can be extended", () => {
@@ -58,6 +85,16 @@ test("a sleeve that is still short at the last planned row can be extended", () 
   assert.deepEqual(changed.steps, p.steps);
   assert.equal(changed.finish, p.finish);
   assert.equal(m.checkpoints(changed).at(-1).row, changed.totalRows);
+});
+
+test("a short sleeve with more rows than planned can still be extended", () => {
+  const input = { ...sample, length: 42 };
+  const plan = m.calculate(input);
+  assert.equal(plan.totalRows, 50);
+  const revised = m.recalculate(plan, input, 56, plan.finish / (2 * plan.stRate), 40);
+  assert.equal(revised.revisedAt, 56);
+  assert.equal(revised.totalRows, 59);
+  assert.deepEqual(revised.steps, plan.steps);
 });
 
 test("short sleeves choose repeat-compatible ends that fit the shaping rows", () => {

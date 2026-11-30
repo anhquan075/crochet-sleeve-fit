@@ -301,16 +301,13 @@ function compareFit() {
   const width = report.elements.width.valueAsNumber;
   const { unit } = current.input;
   const expectedWidth = check.width;
-  const within = Math.abs(width - expectedWidth) * math.units[unit].cm <= 1 && Math.abs(rows - check.row) <= 2;
-  const maxRows = current.plan.totalRows + Math.max(2, Math.ceil(current.plan.totalRows * 0.1));
-  const validRows = Number.isInteger(rows) && rows >= 1 && rows <= maxRows;
-  const validWidth = width > 0 && width <= expectedWidth * 2.5;
+  const { within, validRows, validWidth } = math.compareCheckpoint(current.input, check, rows, width);
   const valid = validRows && validWidth;
   $("#fit-comparison").textContent = valid
     ? (within ? "Within tolerance." : "Outside tolerance.") + " Compared with " + check.row + " rows and " +
       format(expectedWidth) + " " + unit + " flat: " + signed(rows - check.row) + " rows, " + signed(width - expectedWidth) + " " + unit + "."
     : "Expected: " + check.row + " rows and " + format(expectedWidth) + " " + unit + " flat.";
-  const error = !validRows ? "Check the rows worked: enter 1 to " + maxRows + " rows for this plan."
+  const error = !validRows ? "Check the rows worked: enter 1 to " + math.maxCheckpointRows(current.input) + " rows for this plan."
     : !validWidth ? "Check the flat width and the plan units. This width is outside the plausible range for this checkpoint." : "";
   return { check, rows, width, expectedWidth, within, error };
 }
