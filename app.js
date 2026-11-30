@@ -65,7 +65,7 @@ function controls(convert = false) {
       const field = e.namedItem(name);
       if (field.value !== "") field.value = Number((field.valueAsNumber * factor).toFixed(3));
     }
-    const gaugeFactor = factor * math.units[unit].swatch / math.units[previous].swatch;
+    const gaugeFactor = math.units[unit].swatch / (math.units[previous].swatch * factor);
     for (const name of ["gaugeSt", "gaugeRows"]) {
       if (e[name].value !== "") e[name].value = Number((e[name].valueAsNumber * gaugeFactor).toFixed(3));
     }
