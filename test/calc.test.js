@@ -30,7 +30,8 @@ test("pattern reader keeps fractions and decimal commas but skips size ranges", 
 test("pattern reader distinguishes stitch multiples from repeat instructions", () => {
   assert.deepEqual(pattern.extract("Repeat 6 times; Repeat 4 rows."), {});
   assert.deepEqual(pattern.extract("Work a multiple of 6 (+2)"), { multiple: 6, extra: 2 });
-  assert.deepEqual(pattern.extract("Use 4 + 1 sts"), { multiple: 4, extra: 1 });
+  assert.deepEqual(pattern.extract("Use a repeat of 4 + 1 sts"), { multiple: 4, extra: 1 });
+  assert.deepEqual(pattern.extract("Body plus seam: 64 + 2 sts"), {});
 });
 
 test("pattern JSON accepts only supported, bounded inputs and flags calculator mismatches", () => {
