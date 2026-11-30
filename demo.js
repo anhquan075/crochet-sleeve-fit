@@ -3,6 +3,7 @@
   const byId = id => document.getElementById(id);
   const inputs = ["gauge", "arm", "cuff"].map(key => byId("demo-" + key));
   const values = () => inputs.map(input => input.valueAsNumber);
+  let sliderMoved = false;
 
   function draw(plan) {
     const left = 14, right = 306, center = 56;
@@ -40,11 +41,13 @@
     draw(plan);
   }
 
-  inputs.forEach(input => input.addEventListener("input", update));
-  byId("demo-transfer").addEventListener("click", event => {
-    event.preventDefault();
+  inputs.forEach(input => input.addEventListener("input", () => {
+    sliderMoved = true;
+    update();
+  }));
+
+  function prefill(fields) {
     const [gauge, arm, cuff] = values();
-    const fields = byId("planner-form").elements;
     const unit = math.units[fields.unit.value];
     if (fields.armMode.value !== "circumference") {
       fields.armMode.value = "circumference";
@@ -53,6 +56,12 @@
     fields.gaugeSt.value = Number((gauge * unit.swatch * unit.cm / 10).toFixed(3));
     fields.arm.value = Number((arm / unit.cm).toFixed(3));
     fields.cuff.value = Number((cuff / unit.cm).toFixed(3));
+  }
+
+  byId("demo-transfer").addEventListener("click", event => {
+    event.preventDefault();
+    const fields = byId("planner-form").elements;
+    if (sliderMoved) prefill(fields);
     byId("planner").scrollIntoView();
     fields.gaugeSt.focus({ preventScroll: true });
   });
