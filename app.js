@@ -300,7 +300,13 @@ function compareFit() {
   return { check, rows, width, expectedWidth, within, error };
 }
 
-planner.addEventListener("change", () => controls(true));
+planner.addEventListener("change", event => {
+  if (event.target === planner.elements.armMode) {
+    const { armMode, armEase, unit } = planner.elements;
+    armEase.value = armMode.value === "depth" ? 0 : Number((4 / math.units[unit.value].cm).toFixed(3));
+  }
+  controls(true);
+});
 planner.addEventListener("submit", event => {
   event.preventDefault();
   message("#plan-error", "");
