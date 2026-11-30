@@ -133,10 +133,11 @@ function fitTargets(plan) {
   }));
 }
 
-function fitTable(title, target, raw, chosen, plan, input) {
+function fitTable(title, target, raw, chosen, plan, input, alreadyWorked) {
   const { lower, upper } = math.repeatOptions(raw, input.multiple, input.extra);
   const { unit } = input;
-  const choices = [["Nearest lower", lower], ["Nearest upper", upper], ["Plan uses", chosen]];
+  const choices = [["Nearest lower", lower], ["Nearest upper", upper],
+    [alreadyWorked ? "Worked opening (estimate)" : "Plan uses", chosen]];
   const rows = choices.map(([label, count]) => {
     if (count === null) return "<tr><th scope='row'>" + label + "</th><td colspan='3'>No positive count at or below target</td></tr>";
     const width = count / plan.stRate;
@@ -206,12 +207,12 @@ function renderResult(focus = false) {
   $("#plan-body").innerHTML =
     "<div class='metrics'>" + metrics.map(([value, label]) => "<div class='metric'><strong>" + value + "</strong>" + label + "</div>").join("") + "</div>" +
     (warnings.length ? "<div class='notice'>" + warnings.map(line => "<div>" + line + "</div>").join("") + "</div>" : "") +
-    (plan.revisedAt ? "<p class='notice'>Revised after " + rowName.toLowerCase() + " " + plan.revisedAt + ". Keep the fabric you’ve already worked. Opening and gauge estimates below use your measured fabric.</p>" : "") +
+    (plan.revisedAt ? "<p class='notice'>Revised after " + rowName.toLowerCase() + " " + plan.revisedAt + ". Keep the fabric you’ve already worked. The starting opening still has the same stitch count. Its width below is an estimate from the checkpoint gauge, not a new measurement of that opening.</p>" : "") +
     "<div class='result-block'><h3>Stitch counts &amp; finished fit</h3><p>Widths are full circumferences. The plan picks two repeat-compatible ends that can be joined by two-stitch shaping, so it may not use the nearest count at both ends. " +
     (plan.seam ? "The schedule adds " + plan.seam + " seam stitches to every row; these tables exclude them. " : "") +
     "The repeat is not guaranteed inside shaping.</p><div class='tables'>" +
-    fitTable("Cuff", plan.cuffTarget, plan.cuffTarget * plan.stRate, cuff, plan, input) +
-    fitTable("Armhole", plan.armTarget, plan.armTarget * plan.stRate, arm, plan, input) + "</div></div>" +
+    fitTable("Cuff", plan.cuffTarget, plan.cuffTarget * plan.stRate, cuff, plan, input, plan.revisedAt && bottom) +
+    fitTable("Armhole", plan.armTarget, plan.armTarget * plan.stRate, arm, plan, input, plan.revisedAt && !bottom) + "</div></div>" +
     "<div class='result-block'><h3>How gauge changes the fit</h3>" + gaugeScenarios(plan, input, cuff, arm) + "</div>" +
     "<div class='result-block'><h3>Your row-by-row schedule</h3><p>Work the first listed row at the starting count. Foundation chains, turning chains and cuff-band rows are not part of this count. " + instruction +
     "</p><p><strong>" + plan.steps.length + " shaping " + rowName.toLowerCase() + (plan.steps.length === 1 ? "" : "s") +
