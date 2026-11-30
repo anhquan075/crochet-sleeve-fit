@@ -38,6 +38,12 @@ test("equal fitting error favors a pair that does not undershoot the cuff", () =
   assert.deepEqual(m.fitPair(29, 35, 5, 0), { cuff: 25, arm: 35, error: 4 });
 });
 
+test("decimal fitting errors that differ only by floating-point noise tie", () => {
+  const pair = m.fitPair(29.99, 34.99, 5, 0);
+  assert.equal(pair.cuff, 30);
+  assert.equal(pair.arm, 30);
+});
+
 test("inch gauge uses four inches and flags infeasible or dense schedules", () => {
   assert.equal(m.calculate({ ...sample, unit: "in", cuff: 8, arm: 14, length: 17 }).totalRows, 51);
   assert.throws(() => m.schedule(20, 50, 0, 4), /enough rows/);

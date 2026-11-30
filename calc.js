@@ -34,12 +34,14 @@
 
   function fitPair(cuff, arm, multiple, extra, rows = Infinity) {
     let best;
+    const epsilon = 1e-9;
     const first = extra || multiple;
     const last = Math.max(first, cuff, arm) + 2 * multiple;
     for (let start = first; start <= last; start += multiple) {
       const end = closestEnd(arm, start, multiple, extra, rows);
       const error = Math.abs(start - cuff) + Math.abs(end - arm);
-      if (!best || error < best.error || (error === best.error && start >= cuff && best.cuff < cuff)) {
+      if (!best || error < best.error - epsilon ||
+          (Math.abs(error - best.error) <= epsilon && start >= cuff && best.cuff < cuff)) {
         best = { cuff: start, arm: end, error };
       }
     }
