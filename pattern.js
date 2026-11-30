@@ -36,7 +36,7 @@
         out[key] = value;
       }
     }
-    return Object.keys(bounds).some(key => Object.hasOwn(out, key)) ? out : {};
+    return out.construction || Object.keys(bounds).some(key => Object.hasOwn(out, key)) ? out : {};
   }
 
   function parseJSON(answer) {
@@ -44,18 +44,36 @@
     try { return JSON.parse(clean); } catch { return null; }
   }
 
+  function splitClauses(source) {
+    const nextField = fieldLabel + "\\s*(?:" + qualifier + "\\s*)?:";
+    const repeatLabel = "(?:stitch\\s+)?(?:repeat|multiple)\\s*(?:of\\b|[:=])";
+    const boundaries = new RegExp("[()]|[;\\n]|\\.\\s+(?=[a-z])|[, \\t]+(?=" + nextField + "|" + repeatLabel + ")", "gi");
+    const clauses = [];
+    let depth = 0;
+    let start = 0;
+    for (const match of source.matchAll(boundaries)) {
+      if (match[0] === "(") depth++;
+      else if (match[0] === ")") depth = Math.max(0, depth - 1);
+      else if (depth === 0) {
+        clauses.push(source.slice(start, match.index));
+        start = match.index + match[0].length;
+      }
+    }
+    clauses.push(source.slice(start));
+    return clauses;
+  }
+
   function patternLines(text) {
     const source = text.replace(/[^¼½¾″]+/g, part => part.normalize("NFKC"))
       .replace(/\r?\n[ \t]*(?=\(\+\s*\d+\s*\))/g, " ");
-    const nextField = new RegExp("[,;\\s]+(?=" + fieldLabel + "\\s*(?:" + qualifier + "\\s*)?:)", "gi");
-    return source.split(/[;\n]|\.\s+(?=[a-z])/i).flatMap(line => {
+    return splitClauses(source).flatMap(line => {
       if (/^\s*(?:(?:sleeve|cuff)\s+)?(?:ribbing|cuff band|edging)\b/i.test(line)) return [];
       const cleaned = line.replace(/\([^()]*\)/g, part =>
         /\b(?:ribbing|cuff band|edging|body|fits?|wrist|(?:upper[ -])?arm)\b/i
           .test(part.replace(/\baround the (?:wrist|(?:upper[ -])?arm)\b/gi, "")) ? " " : part)
         .split(/\b(?:to fit|fits?|worked for|(?:including|excluding)\b[^()]*\b(?:ribbing|cuff band|edging))\b/i)[0]
         .replace(/\baround the (?:wrist|(?:upper[ -])?arm)\b/gi, "around");
-      return cleaned.replace(nextField, "\n").split("\n").map(clause => clause.trim()).filter(Boolean);
+      return cleaned.trim() || [];
     });
   }
 
@@ -63,7 +81,16 @@
     (candidates[key] ??= []).push(item);
   }
 
-  function collectField(clause, candidates) {
+  function sleeveConstruction(clause) {
+    const start = clause.match(/^(?:(?:sleeve\s+)?construction\s*[:=]\s*|(?:(?:the\s+)?sleeve\s+(?:is\s+)?)?(?:work(?:ed)?|crochet(?:ed)?)\s+)(flat|(?:in the )?round)\b/i);
+    if (!start) return;
+    if (!/^flat$/i.test(start[1])) return "round";
+    const tail = clause.slice(start[0].length);
+    if (/\b(?:then\s+)?(?:join\s+and\s+)?(?:work|crochet|continue)\s+in the round\b/i.test(tail)) return "round";
+    if (!/^\s+(?:for|on)\s+(?:the\s+)?(?:cuff|ribbing|band|edging)\b/i.test(tail)) return "flat";
+  }
+
+  function collectField(clause, candidates, measurements) {
     const labelled = clause.match(new RegExp(
       "^(?:finished\\s+)?" + fieldLabel + "\\s*(?:" + qualifier + "\\s*)?[:=–-]?\\s*(?=[(\\d¼½¾])", "i"));
     if (!labelled) return;
@@ -71,28 +98,31 @@
     const key = /length/.test(label) ? "length" : /cuff|wrist/.test(label) ? "cuff" : "arm";
     const descriptor = labelled[2]?.toLowerCase() || "";
     const line = clause.slice(labelled[0].length)
+      .replace(/\([^()]*\b(?:repeat|multiple)\s*(?:of\b|[:=])[^()]*\)/gi, " ")
       .split(/\b(?:wrist|(?:upper[ -])?arm|body)\b/i)[0];
-    const measures = [];
     for (const match of line.matchAll(new RegExp("(?<![\\d.,])(?:" + span + "|" + size + ")", "gi"))) {
       const after = line.slice(match.index + match[0].length);
       const leading = /^[\s(]*$/.test(line.slice(0, match.index));
       const explicitlyAround = /^(?:\s+in)?\s*(?:circumference|around)\b/i.test(after);
       const explicitLabel = leading && /^(?:circumference|around)$/.test(descriptor);
-      const isNotCircumference = /^(?:\s|\))*(?:flat|across|diameter|deep|depth|long)\b/i.test(after);
-      if (key !== "length" && (isNotCircumference || (/^flat/.test(descriptor) && !explicitlyAround))) continue;
-      measures.push({
+      const isNotCircumference = /^[\s(]*(?:laid[ -]+flat|flat|across|width|diameter|deep|depth|long)\b/i.test(after);
+      if (key !== "length" && (isNotCircumference || (/width$/.test(descriptor) && !explicitlyAround))) continue;
+      add(measurements, key, {
         priority: explicitLabel ? 2 : explicitlyAround && /width$/.test(descriptor) ? 1 : 0,
         measurement: match[3] ? null : { value: value(match[5]), unit: asUnit(match[6]) },
       });
-    }
-    const priority = Math.max(0, ...measures.map(item => item.priority));
-    for (const item of measures) {
-      if (item.priority === priority || item.measurement === null) add(candidates, key, item.measurement);
     }
     const unitPattern = key === "length" ? rowUnit + "\\b" : stitchUnit;
     for (const match of line.matchAll(new RegExp("(?<![\\d.,])" + count + "\\s*" + unitPattern, "gi"))) {
       add(candidates, key === "length" ? "rounds" : key + "Sts", readCount(match[1]));
     }
+  }
+
+  function equivalentMeasurements(first, second) {
+    if (first.unit === second.unit) return first.value === second.value;
+    const a = first.value * units[first.unit].cm;
+    const b = second.value * units[second.unit].cm;
+    return Math.abs(a - b) <= 0.05 * Math.min(a, b);
   }
 
   function extract(text, ranges = []) {
@@ -109,28 +139,35 @@
       if (gauge[2]) out.gaugeRows = Number((value(gauge[2]) * factor).toFixed(3));
     }
     const candidates = {};
+    const measurements = {};
     for (const clause of lines) {
-      collectField(clause, candidates);
+      collectField(clause, candidates, measurements);
       for (const [, , rows] of clause.matchAll(new RegExp("\\btotal\\s+" + rowUnit + "\\s*[:=–-]?\\s*" + count, "gi"))) {
         add(candidates, "rounds", readCount(rows));
       }
       for (const [, rows] of clause.matchAll(new RegExp("(?<![\\d.,])" + count + "\\s*" + rowUnit + "\\s+(?:total|in all)\\b", "gi"))) {
         add(candidates, "rounds", readCount(rows));
       }
-      const construction = clause.match(/^(?:(?:sleeve\s+)?construction\s*[:=]\s*|(?:(?:the\s+)?sleeve\s+(?:is\s+)?)?(?:work(?:ed)?|crochet(?:ed)?)\s+)(flat|(?:in the )?round)\b/i);
-      if (construction) add(candidates, "construction", /^flat$/i.test(construction[1]) ? "flat" : "round");
+      const construction = sleeveConstruction(clause);
+      if (construction) add(candidates, "construction", construction);
+    }
+    for (const [key, options] of Object.entries(measurements)) {
+      const priority = options.reduce((best, item) => Math.max(best, item.priority), 0);
+      const items = options.filter(item => item.priority === priority || item.measurement === null)
+        .map(item => item.measurement);
+      if (items.includes(null) || items.some((item, i) =>
+        items.slice(0, i).some(other => !equivalentMeasurements(item, other)))) {
+        ranges.push(key);
+      } else {
+        const first = items[0];
+        out.unit ??= first.unit;
+        out[key] = Number((first.value * units[first.unit].cm / units[out.unit].cm).toFixed(3));
+      }
     }
     for (const [key, items] of Object.entries(candidates)) {
-      const values = new Set(items.map(item => item && typeof item === "object"
-        ? Number((item.value * units[item.unit].cm).toFixed(6)) : item));
-      if (values.has(null) || values.size !== 1) {
-        ranges.push(key);
-      } else if (items[0] && typeof items[0] === "object") {
-        out.unit ??= items[0].unit;
-        out[key] = Number(([...values][0] / units[out.unit].cm).toFixed(3));
-      } else {
-        out[key] = items[0];
-      }
+      const values = new Set(items);
+      if (values.has(null) || values.size !== 1) ranges.push(key);
+      else out[key] = items[0];
     }
     const repeats = source.matchAll(/\b(?:stitch\s+)?(?:multiple|repeat)(?:\s+of\s+(\d+)\b(?:[ \t]*\(?[ \t]*\+[ \t]*(\d+)\b)?|\s*[:=]\s*(\d+)\s*\+\s*(\d+)\b)/gi);
     const repeat = [...repeats].find(match =>
@@ -140,6 +177,14 @@
       out.extra = Number(repeat[2] || repeat[4] || 0);
     }
     return validate(out);
+  }
+
+  function reviewCandidate(candidate, source, ranges) {
+    const local = extract(source, ranges);
+    const reviewed = { ...candidate };
+    if (local.construction) reviewed.construction = local.construction;
+    for (const key of ranges) delete reviewed[key];
+    return reviewed;
   }
 
   function mismatches(reference, input, plan) {
@@ -185,7 +230,7 @@
     return text;
   }
 
-  const api = { extract, validate, parseJSON, mismatches, guardExplanation };
+  const api = { extract, validate, parseJSON, reviewCandidate, mismatches, guardExplanation };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.SleevePattern = api;
 })(typeof window !== "undefined" ? window : globalThis);

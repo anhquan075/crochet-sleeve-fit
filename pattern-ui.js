@@ -30,11 +30,7 @@
 
   function preview(candidate, origin) {
     const ranges = [];
-    const local = pattern.extract(source.value, ranges);
-    candidate = { ...candidate };
-    if (local.construction) candidate.construction = local.construction;
-    else delete candidate.construction;
-    for (const key of ranges) delete candidate[key];
+    candidate = pattern.reviewCandidate(candidate, source.value, ranges);
     suggestion = candidate;
     suggestionRanges = ranges;
     const list = byId("pattern-values");
