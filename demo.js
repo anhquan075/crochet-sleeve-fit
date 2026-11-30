@@ -1,7 +1,4 @@
 (() => {
-  const palette = new URLSearchParams(window.location.search).get("palette");
-  if (["a", "b", "c"].includes(palette)) document.documentElement.dataset.palette = palette;
-
   const math = window.SleeveMath;
   const byId = id => document.getElementById(id);
   const inputs = ["gauge", "arm", "cuff"].map(key => byId("demo-" + key));
