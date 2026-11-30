@@ -1,0 +1,60 @@
+(() => {
+  const math = window.SleeveMath;
+  const byId = id => document.getElementById(id);
+  const inputs = ["gauge", "arm", "cuff"].map(key => byId("demo-" + key));
+  const values = () => inputs.map(input => input.valueAsNumber);
+
+  function draw(plan) {
+    const left = 14, right = 306, center = 56;
+    const halfWidth = stitches => 8 + stitches * 0.37;
+    const cuff = halfWidth(plan.start), arm = halfWidth(plan.finish);
+    byId("demo-outline").setAttribute("d",
+      `M${left} ${center - cuff} ${right} ${center - arm} V${center + arm} L${left} ${center + cuff}Z`);
+    const marks = math.checkpoints(plan).map(({ row }) => {
+      const progress = row / plan.totalRows;
+      const x = left + (right - left) * progress;
+      const width = cuff + (arm - cuff) * progress;
+      return `M${x} ${center - width}v${2 * width}`;
+    });
+    byId("demo-check-lines").setAttribute("d", marks.join(" "));
+  }
+
+  function update() {
+    const [gaugeSt, arm, cuff] = values();
+    inputs.forEach((input, index) => {
+      byId(input.id + "-value").textContent = input.value;
+      input.setAttribute("aria-valuetext", input.value + (index === 0 ? " stitches per 10 centimeters" : " centimeters"));
+    });
+    const plan = math.calculate({ unit: "cm", gaugeSt, gaugeRows: 12, arm, cuff,
+      armEase: 0, cuffEase: 0, length: 42, multiple: 1, extra: 0, seam: 0,
+      stitch: "dc", construction: "round", direction: "bottom" });
+    const gap = plan.steps.length > 1
+      ? Math.round((plan.steps.at(-1).row - plan.steps[0].row) / (plan.steps.length - 1))
+      : 0;
+    const shaping = plan.finish > plan.start ? "+2" : "−2";
+    const pace = gap ? `${shaping} sts every ~${gap} rounds`
+      : plan.steps.length ? `${shaping} sts on round ${plan.steps[0].row}` : "No shaping";
+    byId("demo-start").textContent = plan.start + " sts";
+    byId("demo-end").textContent = plan.finish + " sts";
+    byId("demo-rounds").textContent = `${plan.totalRows} rounds · ${pace}`;
+    draw(plan);
+  }
+
+  inputs.forEach(input => input.addEventListener("input", update));
+  byId("demo-transfer").addEventListener("click", event => {
+    event.preventDefault();
+    const [gauge, arm, cuff] = values();
+    const fields = byId("planner-form").elements;
+    const unit = math.units[fields.unit.value];
+    if (fields.armMode.value !== "circumference") {
+      fields.armMode.value = "circumference";
+      fields.armMode.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    fields.gaugeSt.value = Number((gauge * unit.swatch * unit.cm / 10).toFixed(3));
+    fields.arm.value = Number((arm / unit.cm).toFixed(3));
+    fields.cuff.value = Number((cuff / unit.cm).toFixed(3));
+    byId("planner").scrollIntoView();
+    fields.gaugeSt.focus({ preventScroll: true });
+  });
+  update();
+})();
