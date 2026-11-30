@@ -12,6 +12,14 @@
     return Number.isInteger(rows) && rows >= 1 && rows <= maxCheckpointRows(input);
   }
 
+  function compareCheckpoint(input, check, rows, width) {
+    return {
+      within: Math.abs(width - check.width) * units[input.unit].cm <= 1 && Math.abs(rows - check.row) <= 2,
+      validRows: validCheckpointRows(input, rows),
+      validWidth: width > 0 && width <= check.width * 2.5,
+    };
+  }
+
   function repeatOptions(raw, multiple, extra) {
     const minStep = Math.max(0, Math.ceil((1 - extra) / multiple));
     const index = (raw - extra) / multiple;
@@ -144,7 +152,7 @@
       steps: [...plan.steps.filter(step => step.row <= row), ...steps] };
   }
 
-  const math = { units, maxCheckpointRows, repeatOptions, fitPair, schedule, stitchesAt, calculate, checkpoints, recalculate };
+  const math = { units, maxCheckpointRows, compareCheckpoint, repeatOptions, fitPair, schedule, stitchesAt, calculate, checkpoints, recalculate };
   if (typeof module !== "undefined" && module.exports) module.exports = math;
   else root.SleeveMath = math;
 })(globalThis);

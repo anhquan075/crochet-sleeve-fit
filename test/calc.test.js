@@ -59,6 +59,13 @@ test("checkpoint row bounds allow a realistic overrun but reject impossible coun
   assert.ok(999 > m.maxCheckpointRows({ ...input, unit: "in", length: 42 / 2.54 }));
 });
 
+test("a 56-row report for a 50-row checkpoint is valid but outside tolerance", () => {
+  const input = { ...sample, length: 42 };
+  const check = { row: 50, width: 20 };
+  assert.deepEqual(m.compareCheckpoint(input, check, 56, 20), { within: false, validRows: true, validWidth: true });
+  assert.equal(m.compareCheckpoint(input, check, 999, 20).validRows, false);
+});
+
 test("first checkpoint precedes other checks; revision preserves rows already worked", () => {
   const p = m.calculate(sample);
   const [first, halfway, last] = m.checkpoints(p);
