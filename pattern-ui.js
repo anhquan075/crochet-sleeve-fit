@@ -208,6 +208,10 @@
 
   window.SleevePatternUI = {
     reference: () => reference,
+    restoreReference(candidate) {
+      reference = candidate;
+      byId("pattern-clear").hidden = !candidate;
+    },
     showPlan(project) {
       const { input, plan, checks, patternReference } = project;
       const bottom = input.direction === "bottom";

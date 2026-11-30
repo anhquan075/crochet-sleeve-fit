@@ -503,6 +503,7 @@ const saved = requested || read(lastKey, null);
 if (saved && /^[0-9a-f]{8}$/.test(saved)) current = read(projectKey(saved), null);
 if (current) {
   savedForm(current.input);
+  window.SleevePatternUI.restoreReference(current.patternReference);
   renderResult(Boolean(requested));
 } else {
   controls();
