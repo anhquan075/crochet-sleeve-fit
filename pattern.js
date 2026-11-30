@@ -76,7 +76,7 @@
     if (total) out.rounds = Number(total[1] || total[2]);
     if (total && /round/i.test(total[0])) out.construction = "round";
     const repeat = source.match(/\b(?:stitch\s+)?(?:multiple|repeat)\s+of\s+(\d+)\b(?:\s*\(?\s*\+\s*(\d+)\b)?/i)
-      || source.match(/\b(?:stitch\s+)?repeat\s*[:=]\s*(\d+)\s*\+\s*(\d+)\b/i);
+      || source.match(/\b(?:stitch\s+)?(?:multiple|repeat)\s*[:=]\s*(\d+)\s*\+\s*(\d+)\b/i);
     if (repeat) {
       out.multiple = Number(repeat[1]);
       out.extra = Number(repeat[2] || 0);
