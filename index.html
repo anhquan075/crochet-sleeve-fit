@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="soft" data-buttons="arrow" data-motion="view">
+<html lang="en" data-type="software" data-radius="soft" data-buttons="arrow">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,28 +13,29 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#planner">Skip to planner</a>
-  <header class="masthead">
+  <header class="masthead nav">
     <div class="wrap mast-inner">
-      <a class="wordmark" href="./">
+      <a class="skip" href="#planner">Skip to planner</a>
+      <a class="wordmark nav__logo" href="./">
         <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="currentColor"/><path d="M9 18c0-7 9-7 9 0s9 7 9 0-9-7-9 0-9 7-9 0Zm9-7v14" fill="none" stroke="#f6f1e7" stroke-width="1.55" stroke-linecap="round"/></svg>
         Sleeve Fit Lab
       </a>
       <nav aria-label="Page sections"><a href="#how">How it works</a><a href="#planner">The planner <span aria-hidden="true">↗</span></a></nav>
-      <span class="badge"><span aria-hidden="true"></span> Free fit test · 18+</span>
+      <span class="badge nav__actions">Free fit test · 18+</span>
     </div>
   </header>
-  <main class="wrap">
+  <main>
     <section class="hero" aria-labelledby="hero-title" data-enter>
-      <div class="hero-copy">
+      <div class="wrap hero-layout split">
+      <div class="hero-copy hero-text">
         <p class="eyebrow"><span class="index-mark">01</span> Drop-shoulder crochet planner</p>
         <h1 id="hero-title">Crochet a sleeve <em>that fits.</em></h1>
-        <p class="intro">Use your own swatch and measurements to plan one drop-shoulder sleeve, row by row. Check the fit three times before you finish.</p>
+        <p class="intro hero__lead">Use your own swatch and measurements to plan one drop-shoulder sleeve, row by row. Check the fit three times before you finish.</p>
         <a class="button" href="#planner">Try it with my project <span aria-hidden="true">↓</span></a>
         <p class="scope">Free for adults 18+. No pattern upload. A full garment plan might be $9 later; nothing is for sale in this test.</p>
       </div>
-      <div class="draft-board" data-visual>
-        <div class="draft-header"><span>FIT SHEET <b>01</b></span><span>SLEEVE / SAMPLE</span></div>
+      <div class="draft-board hero__media" data-visual>
+        <div class="draft-header"><span>FIT SHEET <b>01</b></span><span>EXAMPLE PLAN</span></div>
         <svg class="draft-drawing" viewBox="0 0 580 365" role="img" aria-labelledby="diagram-title diagram-desc">
           <title id="diagram-title">Drop-shoulder sleeve drafting diagram</title>
           <desc id="diagram-desc">The wide sleeve opening is at the armhole. Measure from underarm to cuff, excluding the cuff band. The wrist opening is the narrower end. This sample starts at the cuff.</desc>
@@ -64,30 +65,44 @@
           </g>
         </svg>
         <div class="sample-sheet">
-          <p><span>EXAMPLE PLAN</span><span>17 STS / 10 CM</span></p>
+          <p>Gauge: 17 sts / 10 cm</p>
           <dl><div><dt>Cuff</dt><dd>34<span> sts</span></dd></div><div><dt>Armhole</dt><dd>64<span> sts</span></dd></div><div><dt>Work</dt><dd>50<span> rounds</span></dd></div></dl>
         </div>
       </div>
+      </div>
     </section>
 
-    <section id="how" class="how" aria-labelledby="how-title">
+    <section id="how" class="how" aria-labelledby="how-title" data-screen="free">
+      <div class="wrap">
       <div class="how-head">
         <p class="eyebrow"><span class="index-mark">02</span> From swatch to sleeve</p>
-        <h2 id="how-title">Check the fit before<br>you finish the sleeve.</h2>
+        <h2 id="how-title">How the sleeve fit test works</h2>
       </div>
+      <svg class="fit-map" viewBox="0 0 336 80" role="img" aria-labelledby="fit-map-title">
+        <title id="fit-map-title">Three fit checks along the sleeve: first fit, halfway, and at the final row</title>
+        <path d="M17 32 319 14v47L17 49Z" fill="#f6f1e7" stroke="currentColor"/>
+        <path d="M59 29v22m109-29v33m146-41v47" fill="none" stroke="#7e2c19" stroke-width="2" stroke-dasharray="3 3"/>
+        <g fill="currentColor" font-family="'DM Mono', monospace" font-size="11">
+          <text x="59" y="72" text-anchor="middle">FIRST FIT</text>
+          <text x="168" y="72" text-anchor="middle">HALFWAY</text>
+          <text x="319" y="72" text-anchor="end">FINAL ROW</text>
+        </g>
+      </svg>
       <ol class="workflow">
-        <li><span>01 / GAUGE</span><h3>Measure your swatch</h3><p>Count stitches and rows on your blocked fabric. Add the sleeve length and both openings.</p></li>
-        <li><span>02 / SHAPING</span><h3>Get your row plan</h3><p>See the finished widths and exactly where to increase or decrease.</p></li>
-        <li><span>03 / FIRST FIT</span><h3>Measure again at 5 cm</h3><p>Check after about 5 cm or two shaping rows. If the fit is off, use the fabric you’ve made to revise the remaining plan.</p></li>
+        <li><span>01 / GAUGE</span><h3>Swatch measurements</h3><p>Count stitches and rows on your blocked fabric. Add the sleeve length and both openings.</p></li>
+        <li><span>02 / SHAPING</span><h3>Stitch and row plan</h3><p>See the finished widths and exactly where to increase or decrease.</p></li>
+        <li><span>03 / FIRST FIT</span><h3>Fitting checkpoints</h3><p>Check after about 5 cm or two shaping rows, halfway, and at the final row. If the fit is off, revise the remaining plan using the fabric you’ve made.</p></li>
       </ol>
+      </div>
     </section>
 
-    <div class="workspace">
-      <section id="planner" class="card" aria-labelledby="planner-title">
+    <section id="planner" class="planner" aria-labelledby="planner-title">
+      <div class="wrap">
         <p class="eyebrow"><span class="index-mark">03</span> Your project worksheet</p>
         <h2 id="planner-title">Build your sleeve plan</h2>
         <p class="muted">Use one blocked gauge for the main sleeve fabric. All fields are required unless marked optional.</p>
-        <form id="planner-form" method="post">
+        <div class="workspace split">
+        <form id="planner-form" class="card" method="post">
           <fieldset>
             <legend><span class="step">1</span> Swatch &amp; construction</legend>
             <div class="fields">
@@ -135,12 +150,9 @@
           <p id="plan-error" class="notice" role="alert" hidden></p>
           <button class="button" type="submit">Get my sleeve plan <span aria-hidden="true">→</span></button>
         </form>
-      </section>
-
       <aside class="sidebar" aria-label="How the fit test works">
         <div class="aside-card">
-          <p class="eyebrow">Keep beside your hook</p>
-          <h2>Three things to check</h2>
+          <h3>Three fit checks</h3>
           <ol class="mini-steps">
             <li>See how rounding changes the fit.</li>
             <li>Work the exact increase or decrease rows.</li>
@@ -148,16 +160,29 @@
           </ol>
         </div>
         <div class="aside-card example">
-          <p class="eyebrow">Worked example / 6 + 2</p>
-          <h2>Why rounding matters</h2>
+          <h3>Stitch-repeat example</h3>
           <p>At <strong>17 stitches per 10 cm</strong>, a <strong>52 cm</strong> opening needs 88.4 stitches. For a 6 + 2 repeat, compare:</p>
+          <svg class="rounding-scale" viewBox="0 0 256 66" role="img" aria-labelledby="rounding-title">
+            <title id="rounding-title">The repeat-compatible widths are 50.6 and 54.1 cm, with the 52 cm target between them.</title>
+            <path d="M24 38H232" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M107.2 25V47" stroke="#7e2c19" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <circle cx="48.96" cy="38" r="4" fill="currentColor"/>
+            <circle cx="194.56" cy="38" r="4" fill="currentColor"/>
+            <g fill="currentColor" font-family="'DM Mono', monospace" font-size="11" text-anchor="middle">
+              <text x="107.2" y="17">52 CM TARGET</text>
+              <text x="48.96" y="60">50.6 CM</text>
+              <text x="194.56" y="60">54.1 CM</text>
+            </g>
+          </svg>
           <dl><div><dt>86 stitches</dt><dd>50.6 cm</dd></div><div><dt>92 stitches</dt><dd>54.1 cm</dd></div></dl>
           <p>To check by hand, divide stitches by 1.7 stitches/cm. Separately, going from 86 to 102 stitches takes eight +2 rows; 102 is not a 6 + 2 endpoint.</p>
         </div>
       </aside>
-    </div>
+        </div>
+      </div>
+    </section>
 
-    <section id="result" class="card result" aria-labelledby="result-title" hidden>
+    <section id="result" class="wrap card result" aria-labelledby="result-title" hidden>
       <p class="eyebrow"><span class="index-mark">04</span> Ready to crochet</p>
       <h2 id="result-title" tabindex="-1">Your sleeve plan</h2>
       <p id="result-meta" class="muted"></p>
@@ -189,9 +214,17 @@
         </form>
       </section>
     </section>
-    <div id="delivery" class="notice delivery" hidden><span id="delivery-text" role="status"></span> <button id="retry" type="button" hidden>Retry sending</button></div>
-    <p id="page-status" class="hint page-status" role="status"></p>
+    <div id="delivery" class="wrap notice delivery" hidden><span id="delivery-text" role="status"></span> <button id="retry" type="button" hidden>Retry sending</button></div>
+    <p id="page-status" class="wrap hint page-status" role="status"></p>
   </main>
-  <footer class="site-footer"><div class="wrap footer-inner"><span><strong>Sleeve Fit Lab</strong><small>A free crochet fitting test</small></span><a href="#planner">Back to the planner ↑</a><a href="mailto:nguyenlequan02@gmail.com">Contact</a></div></footer>
+  <footer class="site-footer closing">
+    <div class="wrap footer-inner">
+      <span><strong>Sleeve Fit Lab</strong><small>A free crochet fitting test</small></span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="#planner">Back to the planner ↑</a>
+        <a href="mailto:nguyenlequan02@gmail.com">Contact</a>
+      </nav>
+    </div>
+  </footer>
 </body>
 </html>

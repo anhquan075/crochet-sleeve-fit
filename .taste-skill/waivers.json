@@ -1,0 +1,7 @@
+[
+  {"check":"hero-enter","target":"section.hero","reason":"The entrance runs in CSS for visitors who allow motion and does not require a head script."},
+  {"check":"moment-none","target":"(the page)","reason":"The sleeve draft is the focal point; this measurement tool does not need an additional animated effect."},
+  {"check":"section-height","target":"section#how","reason":"The three-step guide stays content-sized so the planner is not pushed below empty space."},
+  {"check":"section-height","target":"section#planner","reason":"The form grows with its fields and validation instead of forcing viewport heights."},
+  {"check":"section-height","target":"footer.site-footer","reason":"Two links and a wordmark do not warrant a full screen of empty space."}
+]
