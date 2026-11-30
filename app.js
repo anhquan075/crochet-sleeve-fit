@@ -287,12 +287,17 @@ function compareFit() {
   const { unit } = current.input;
   const expectedWidth = check.width;
   const within = Math.abs(width - expectedWidth) * math.units[unit].cm <= 1 && Math.abs(rows - check.row) <= 2;
-  const valid = Number.isInteger(rows) && rows >= 1 && width > 0;
+  const maxRows = current.plan.totalRows + Math.max(2, Math.ceil(current.plan.totalRows * 0.1));
+  const validRows = Number.isInteger(rows) && rows >= 1 && rows <= maxRows;
+  const validWidth = width > 0 && width <= expectedWidth * 2.5;
+  const valid = validRows && validWidth;
   $("#fit-comparison").textContent = valid
     ? (within ? "Within tolerance." : "Outside tolerance.") + " Compared with " + check.row + " rows and " +
       format(expectedWidth) + " " + unit + " flat: " + signed(rows - check.row) + " rows, " + signed(width - expectedWidth) + " " + unit + "."
     : "Expected: " + check.row + " rows and " + format(expectedWidth) + " " + unit + " flat.";
-  return { check, rows, width, expectedWidth, within };
+  const error = !validRows ? "Check the rows worked: enter 1 to " + maxRows + " rows for this plan."
+    : !validWidth ? "Check the flat width and the plan units. This width is outside the plausible range for this checkpoint." : "";
+  return { check, rows, width, expectedWidth, within, error };
 }
 
 planner.addEventListener("change", () => controls(true));
@@ -338,7 +343,11 @@ report.addEventListener("input", compareFit);
 report.addEventListener("submit", event => {
   event.preventDefault();
   message("#report-error", "");
-  const { check, rows, width, expectedWidth, within } = compareFit();
+  const { check, rows, width, expectedWidth, within, error } = compareFit();
+  if (error) {
+    message("#report-error", error);
+    return;
+  }
   const e = report.elements;
   queueEvent(current, "checkpoint", {
     checkpoint: check.number, rows_worked: rows, flat_width: width, unit: current.input.unit,
@@ -354,6 +363,11 @@ $("#recalculate").addEventListener("click", () => {
   const e = report.elements;
   message("#report-error", "");
   if (!e.rows.reportValidity() || !e.width.reportValidity() || !e.workedLength.reportValidity()) return;
+  const { rows, width, error } = compareFit();
+  if (error) {
+    message("#report-error", error);
+    return;
+  }
   if (!e.workedLength.value) {
     message("#report-error", "Enter the length worked so we can measure your real row gauge.");
     e.workedLength.focus();
@@ -361,8 +375,8 @@ $("#recalculate").addEventListener("click", () => {
   }
   const { input, checks } = current;
   try {
-    const row = e.rows.valueAsNumber;
-    const plan = math.recalculate(current.plan, input, row, e.width.valueAsNumber, e.workedLength.valueAsNumber);
+    const row = rows;
+    const plan = math.recalculate(current.plan, input, row, width, e.workedLength.valueAsNumber);
     const revised = fitTargets(plan);
     current.checks = checks.map((check, i) => check.row <= row || current.reported.includes(check.number) ? check : {
       ...revised[i],
