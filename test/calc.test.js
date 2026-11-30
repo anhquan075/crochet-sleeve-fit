@@ -1,9 +1,41 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const m = require("../calc.js");
+const pattern = require("../pattern.js");
 
 const sample = { unit: "cm", gaugeSt: 17, gaugeRows: 12, cuff: 52, arm: 60, length: 45,
   armEase: 0, cuffEase: 0, multiple: 6, extra: 2, seam: 0, direction: "bottom", construction: "round" };
+
+test("pattern reader extracts labelled sleeve values and converts the swatch", () => {
+  assert.deepEqual(pattern.extract(
+    "Gauge: 8.5 sts × 6 rows over 5 cm\nCuff: 20 cm (34 sts); Armhole: 38 cm (64 sts)\nSleeve length: 42 cm\n50 rounds total. Stitch repeat: 6 + 2"),
+  { unit: "cm", construction: "round", gaugeSt: 17, gaugeRows: 12, cuffSts: 34, armSts: 64, cuff: 20,
+    arm: 38, length: 42, rounds: 50, multiple: 6, extra: 2 });
+  assert.deepEqual(pattern.extract("Gauge: 16 stitches per 4 inches; Cuff: 20.32 cm\nWork 8 rounds"), { unit: "in", gaugeSt: 16, cuff: 8 });
+  assert.deepEqual(pattern.extract("Repeat the border as set."), {});
+  assert.deepEqual(pattern.extract("Cuff flat width: 12 cm; Armhole: 24 cm across"), {});
+});
+
+test("pattern JSON accepts only supported, bounded inputs and flags calculator mismatches", () => {
+  const reference = pattern.validate(pattern.parseJSON('```json\n{"unit":"cm","gaugeSt":"17","armSts":64,"rounds":52,"length":999,"email":"ignored"}\n```'));
+  assert.deepEqual(reference, { unit: "cm", armSts: 64, rounds: 52 });
+  const input = { ...sample, gaugeSt: 18, cuff: 20, arm: 38, length: 42, multiple: 1, extra: 0 };
+  assert.deepEqual(pattern.mismatches(reference, input, m.calculate(input)), [
+    "Armhole: pattern says 64 sts; your plan gives 68 sts.",
+    "Length: pattern says 52 rounds; your plan gives 50 rounds.",
+  ]);
+});
+
+test("AI explanation guard rejects unseen numeric forms and permits existing values", () => {
+  const facts = { cuffStitches: 36, armholeStitches: 68, totalRows: 50, stitchChange: 2, checkpoints: [6, 25, 50] };
+  const check = explanation => pattern.guardExplanation(JSON.stringify({ explanation }), facts);
+  assert.equal(check("The cuff starts at 36 and the armhole ends at 68. Check at round 6."), "The cuff starts at 36 and the armhole ends at 68. Check at round 6.");
+  assert.equal(check("Use the shaping schedule to widen the sleeve."), "Use the shaping schedule to widen the sleeve.");
+  for (const unsupported of ["64", "6/2", "fifty-one", "VIII", "٥١", "50.1", "−2", "minus 2", "6e2", "²3"]) {
+    assert.equal(check("The count is " + unsupported + "."), null, unsupported);
+  }
+  assert.equal(pattern.guardExplanation("not JSON", facts), null);
+});
 
 test("landing demo yields a sleeve plan and three checkpoints", () => {
   const p = m.calculate({ ...sample, cuff: 20, arm: 38, length: 42, multiple: 1, extra: 0 });

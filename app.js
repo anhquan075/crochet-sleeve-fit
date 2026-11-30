@@ -228,6 +228,7 @@ function renderResult(focus = false) {
       " " + unit + " flat</strong></p></li>").join("") + "</ol></div>";
 
   $("#result").hidden = false;
+  window.SleevePatternUI.showPlan(current);
   const select = report.elements.checkpoint;
   select.replaceChildren(...checks.map(({ number, row }) => new Option(number + " · " + title[number - 1] + " (" + rowName.toLowerCase() + " " + row + ")", number)));
   for (const element of report.querySelectorAll("[data-unit]")) element.textContent = unit;
@@ -397,7 +398,8 @@ planner.addEventListener("submit", event => {
     return;
   }
   const id = crypto.randomUUID().slice(0, 8);
-  current = { id, input, plan, source, checks: fitTargets(plan), reported: [] };
+  current = { id, input, plan, source, checks: fitTargets(plan), reported: [],
+    patternReference: window.SleevePatternUI.reference() };
   report.reset();
   save();
   history.replaceState(null, "", planLink());

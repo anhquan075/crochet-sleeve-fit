@@ -1,0 +1,99 @@
+(function (root) {
+  "use strict";
+
+  const bounds = {
+    gaugeSt: [2, 100], gaugeRows: [2, 100], cuffSts: [1, 1500, true],
+    armSts: [1, 1500, true], cuff: [0.1, 150], arm: [0.1, 150], length: [0.1, 150],
+    rounds: [1, 1500, true], multiple: [1, 100, true], extra: [0, 50, true],
+  };
+  const units = { cm: { swatch: 10, cm: 1 }, in: { swatch: 4, cm: 2.54 } };
+  const number = "(\\d+(?:\\.\\d+)?)";
+  const unit = "(cm\\b|in(?:ch(?:es)?)?\\b|[\"”″])";
+
+  function validate(candidate) {
+    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return {};
+    const out = {};
+    if (typeof candidate.unit === "string" && Object.hasOwn(units, candidate.unit)) out.unit = candidate.unit;
+    if (["round", "flat"].includes(candidate.construction)) out.construction = candidate.construction;
+    for (const [key, [min, max, integer]] of Object.entries(bounds)) {
+      const value = candidate[key];
+      if (typeof value === "number" && value >= min && value <= max && (!integer || Number.isInteger(value))) {
+        if (["gaugeSt", "gaugeRows", "cuff", "arm", "length"].includes(key) && !out.unit) continue;
+        out[key] = value;
+      }
+    }
+    return Object.keys(bounds).some(key => Object.hasOwn(out, key)) ? out : {};
+  }
+
+  function parseJSON(answer) {
+    const clean = answer.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, "$1");
+    try { return JSON.parse(clean); } catch { return null; }
+  }
+
+  function extract(text) {
+    const out = {};
+    const source = text.normalize("NFKC");
+    const gauge = source.match(new RegExp(
+      "\\bgauge\\s*[:–-]?\\s*" + number + "\\s*(?:sts?\\.?|stitches)\\s*(?:(?:and|[x×,])\\s*" +
+      number + "\\s*(?:rows?|rounds?|rnds?)\\s*)?(?:per|over|across|=|/)\\s*" + number + "\\s*" + unit, "i"));
+    const asUnit = label => label.toLowerCase() === "cm" ? "cm" : "in";
+    if (gauge && Number(gauge[3]) > 0) {
+      out.unit = asUnit(gauge[4]);
+      const factor = units[out.unit].swatch / Number(gauge[3]);
+      out.gaugeSt = Number((Number(gauge[1]) * factor).toFixed(3));
+      if (gauge[2]) out.gaugeRows = Number((Number(gauge[2]) * factor).toFixed(3));
+    }
+    for (const [key, label] of [["cuff", "cuff|wrist"], ["arm", "upper[ -]arm|armhole"], ["length", "sleeve length|length"]]) {
+      const prefix = "\\b(?:" + label + ")\\s*(?:circumference)?\\s*[:=–-]?\\s*(?=[(\\d])";
+      const line = source.match(new RegExp(prefix + "([^;\\n]+)", "i"))?.[1]
+        .split(/(?:\.\s|,\s(?=[a-z])|\b(?:cuff|wrist|upper[ -]arm|armhole|(?:sleeve )?length|total|repeat)\s*:)/i)[0];
+      if (!line) continue;
+      const measure = line.match(new RegExp(number + "\\s*" + unit, "i"));
+      if (measure && !/\b(?:flat|across|diameter)\b/i.test(line)) {
+        const measuredUnit = asUnit(measure[2]);
+        out.unit ??= measuredUnit;
+        out[key] = Number((Number(measure[1]) * units[measuredUnit].cm / units[out.unit].cm).toFixed(3));
+      }
+      if (key !== "length") {
+        const stitches = line.match(/\b(\d+)\s*(?:sts?\b|stitches\b)/i);
+        if (stitches) out[key + "Sts"] = Number(stitches[1]);
+      }
+    }
+    const total = source.match(/\b(?:total\s+(?:rounds?|rows?)\s*[:=–-]?\s*(\d+)|(\d+)\s+(rounds?|rows?)\s+(?:total|in all))\b/i);
+    if (total) out.rounds = Number(total[1] || total[2]);
+    if (total && /round/i.test(total[0])) out.construction = "round";
+    const repeat = source.match(/\b(?:stitch\s+)?(?:repeat|multiple)(?:\s+of)?\s*[:=–-]?\s*(\d+)(?:\s*\+\s*(\d+))?\b/i);
+    if (repeat) {
+      out.multiple = Number(repeat[1]);
+      out.extra = Number(repeat[2] || 0);
+    }
+    return validate(out);
+  }
+
+  function mismatches(reference, input, plan) {
+    const bottom = input.direction === "bottom";
+    return [["Cuff", reference.cuffSts, bottom ? plan.start : plan.finish, "sts"],
+      ["Armhole", reference.armSts, bottom ? plan.finish : plan.start, "sts"],
+      ["Length", reference.rounds, plan.totalRows, input.construction === "flat" ? "rows" : "rounds"]]
+      .filter(([, expected, actual]) => expected !== undefined && expected !== actual)
+      .map(([name, expected, actual, unit]) => `${name}: pattern says ${expected} ${unit}; your plan gives ${actual} ${unit}.`);
+  }
+
+  function guardExplanation(answer, facts) {
+    const obj = parseJSON(answer);
+    if (typeof obj?.explanation !== "string") return null;
+    const text = obj.explanation.trim().normalize("NFKC");
+    if (!text || text.length > 1200) return null;
+    const allowed = new Set(Object.values(facts).flat(Infinity).filter(Number.isFinite).map(String));
+    const words = /\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|half|quarter|dozen|double|triple|twice|once)\b/i;
+    if (words.test(text) || /\b(?:minus|negative)\s+\d/i.test(text) ||
+        /[\p{Nl}\p{No}]/u.test(text) || /\d\s*[/⁄]\s*\d/.test(text) ||
+        /\b(?:[IVXLCDM]{2,}|[VXLCDM])\b/.test(text)) return null;
+    const tokens = text.match(/[+\-−]?(?:\p{Nd}+(?:[.,]\p{Nd}+)*|\.\p{Nd}+)(?:[eE][+\-]?\p{Nd}+)?/gu) || [];
+    return tokens.every(token => allowed.has(token.replace(/^\+/, ""))) ? text : null;
+  }
+
+  const api = { extract, validate, parseJSON, mismatches, guardExplanation };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.SleevePattern = api;
+})(typeof window !== "undefined" ? window : globalThis);
