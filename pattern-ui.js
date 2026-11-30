@@ -22,12 +22,18 @@
     return String(value);
   };
   let suggestion;
+  let suggestionRanges;
   let reference;
   let facts;
   let patternVersion = 0;
 
   function preview(candidate, origin) {
+    const ranges = [];
+    pattern.extract(source.value, ranges);
+    candidate = { ...candidate };
+    for (const key of ranges) delete candidate[key];
     suggestion = candidate;
+    suggestionRanges = ranges;
     const list = byId("pattern-values");
     list.replaceChildren();
     for (const [key, label] of Object.entries(values)) {
@@ -37,8 +43,9 @@
       list.append(item);
     }
     byId("pattern-preview").hidden = !list.children.length;
-    message("pattern-status", list.children.length ? origin + " Check each number before using it."
-      : "No usable sleeve numbers found. Try labelled values or use the JSON option.");
+    const status = list.children.length ? origin + " Check each number before using it."
+      : "No usable sleeve numbers found. Try labelled values or use the JSON option.";
+    message("pattern-status", ranges.map(key => values[key] + ": range found, enter your size.").concat(status).join(" "));
   }
 
   function patternPrompt(text) {
@@ -116,7 +123,7 @@
     preview(pattern.extract(text), "Chrome AI unavailable or inconclusive; read locally from labels.");
   });
 
-  function prefill(candidate, fields) {
+  function prefill(candidate, fields, ranges) {
     const change = field => field.dispatchEvent(new Event("change", { bubbles: true }));
     if (candidate.unit && fields.unit.value !== candidate.unit) {
       fields.unit.value = candidate.unit;
@@ -135,17 +142,17 @@
     const arm = candidate.arm ?? (gauge > 0 ? candidate.armSts / gauge : NaN);
     const cuff = candidate.cuff ?? (gauge > 0 ? candidate.cuffSts / gauge : NaN);
     const length = candidate.length ?? (rowRate > 0 ? candidate.rounds / rowRate : NaN);
-    if (Number.isFinite(arm)) {
+    if (!ranges.includes("arm") && Number.isFinite(arm)) {
       fields.armMode.value = "circumference";
       change(fields.armMode);
       fields.arm.value = Number(arm.toFixed(3));
       fields.armEase.value = 0;
     }
-    if (Number.isFinite(cuff)) {
+    if (!ranges.includes("cuff") && Number.isFinite(cuff)) {
       fields.cuff.value = Number(cuff.toFixed(3));
       fields.cuffEase.value = 0;
     }
-    if (Number.isFinite(length)) fields.namedItem("length").value = Number(length.toFixed(3));
+    if (!ranges.includes("length") && Number.isFinite(length)) fields.namedItem("length").value = Number(length.toFixed(3));
   }
 
   click("pattern-confirm", () => {
@@ -153,10 +160,11 @@
     patternVersion++;
     reference = suggestion;
     const fields = byId("planner-form").elements;
-    prefill(reference, fields);
+    prefill(reference, fields, suggestionRanges);
     byId("pattern-preview").hidden = true;
     byId("pattern-clear").hidden = false;
-    message("pattern-status", "Applied. Check the planner and add any missing numbers.");
+    message("pattern-status", suggestionRanges.map(key => values[key] + ": range found, enter your size.")
+      .concat("Applied. Check the planner and add any missing numbers.").join(" "));
     fields.gaugeSt.focus();
   });
   click("pattern-clear", () => {

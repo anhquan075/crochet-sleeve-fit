@@ -16,6 +16,14 @@ test("pattern reader extracts labelled sleeve values and converts the swatch", (
   assert.deepEqual(pattern.extract("Cuff flat width: 12 cm; Armhole: 24 cm across"), {});
 });
 
+test("pattern reader keeps fractions and decimal commas but skips size ranges", () => {
+  const ranges = [];
+  assert.deepEqual(pattern.extract("Cuff: 7½ inches; Armhole: 18–22 cm; Sleeve length: 20,5 cm", ranges),
+    { unit: "in", cuff: 7.5, length: 8.071 });
+  assert.deepEqual(ranges, ["arm"]);
+  assert.deepEqual(pattern.extract("Cuff: 7¼ in; Armhole: 9¾ in"), { unit: "in", cuff: 7.25, arm: 9.75 });
+});
+
 test("pattern JSON accepts only supported, bounded inputs and flags calculator mismatches", () => {
   const reference = pattern.validate(pattern.parseJSON('```json\n{"unit":"cm","gaugeSt":"17","armSts":64,"rounds":52,"length":999,"email":"ignored"}\n```'));
   assert.deepEqual(reference, { unit: "cm", armSts: 64, rounds: 52 });

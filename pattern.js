@@ -7,8 +7,12 @@
     rounds: [1, 1500, true], multiple: [1, 100, true], extra: [0, 50, true],
   };
   const units = { cm: { swatch: 10, cm: 1 }, in: { swatch: 4, cm: 2.54 } };
-  const number = "(\\d+(?:\\.\\d+)?)";
+  const number = "((?:\\d+\\s*)?[¼½¾]|\\d+(?:[.,]\\d+)?)";
   const unit = "(cm\\b|in(?:ch(?:es)?)?\\b|[\"”″])";
+  const fractions = { "¼": 0.25, "½": 0.5, "¾": 0.75 };
+  const value = text => Object.hasOwn(fractions, text.at(-1))
+    ? Number(text.slice(0, -1).trim()) + fractions[text.at(-1)]
+    : Number(text.replace(",", "."));
 
   function validate(candidate) {
     if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return {};
@@ -30,29 +34,31 @@
     try { return JSON.parse(clean); } catch { return null; }
   }
 
-  function extract(text) {
+  function extract(text, ranges = []) {
     const out = {};
-    const source = text.normalize("NFKC");
+    const source = text.replace(/[^¼½¾]+/g, part => part.normalize("NFKC"));
     const gauge = source.match(new RegExp(
       "\\bgauge\\s*[:–-]?\\s*" + number + "\\s*(?:sts?\\.?|stitches)\\s*(?:(?:and|[x×,])\\s*" +
       number + "\\s*(?:rows?|rounds?|rnds?)\\s*)?(?:per|over|across|=|/)\\s*" + number + "\\s*" + unit, "i"));
     const asUnit = label => label.toLowerCase() === "cm" ? "cm" : "in";
-    if (gauge && Number(gauge[3]) > 0) {
+    if (gauge && value(gauge[3]) > 0) {
       out.unit = asUnit(gauge[4]);
-      const factor = units[out.unit].swatch / Number(gauge[3]);
-      out.gaugeSt = Number((Number(gauge[1]) * factor).toFixed(3));
-      if (gauge[2]) out.gaugeRows = Number((Number(gauge[2]) * factor).toFixed(3));
+      const factor = units[out.unit].swatch / value(gauge[3]);
+      out.gaugeSt = Number((value(gauge[1]) * factor).toFixed(3));
+      if (gauge[2]) out.gaugeRows = Number((value(gauge[2]) * factor).toFixed(3));
     }
     for (const [key, label] of [["cuff", "cuff|wrist"], ["arm", "upper[ -]arm|armhole"], ["length", "sleeve length|length"]]) {
-      const prefix = "\\b(?:" + label + ")\\s*(?:circumference)?\\s*[:=–-]?\\s*(?=[(\\d])";
+      const prefix = "\\b(?:" + label + ")\\s*(?:circumference)?\\s*[:=–-]?\\s*(?=[(\\d¼½¾])";
       const line = source.match(new RegExp(prefix + "([^;\\n]+)", "i"))?.[1]
         .split(/(?:\.\s|,\s(?=[a-z])|\b(?:cuff|wrist|upper[ -]arm|armhole|(?:sleeve )?length|total|repeat)\s*:)/i)[0];
       if (!line) continue;
       const measure = line.match(new RegExp(number + "\\s*" + unit, "i"));
-      if (measure && !/\b(?:flat|across|diameter)\b/i.test(line)) {
+      const range = new RegExp(number + "(?:\\s*" + unit + ")?\\s*(?:[-–—]|\\bto\\b)\\s*" + number + "\\s*" + unit, "i").test(line);
+      if (range) ranges.push(key);
+      if (measure && !range && !/\b(?:flat|across|diameter)\b/i.test(line)) {
         const measuredUnit = asUnit(measure[2]);
         out.unit ??= measuredUnit;
-        out[key] = Number((Number(measure[1]) * units[measuredUnit].cm / units[out.unit].cm).toFixed(3));
+        out[key] = Number((value(measure[1]) * units[measuredUnit].cm / units[out.unit].cm).toFixed(3));
       }
       if (key !== "length") {
         const stitches = line.match(/\b(\d+)\s*(?:sts?\b|stitches\b)/i);
