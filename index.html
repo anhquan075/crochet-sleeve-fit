@@ -134,7 +134,7 @@
               <label>Swatch blocked?<select name="swatch" required><option value="">Select one</option><option>Yes</option><option>Not yet</option></select></label>
               <label class="wide">Rows undone last time sizing went wrong (optional)<input name="ripped" type="number" min="0" step="1" placeholder="e.g. 12"></label>
             </div>
-            <p id="privacy" class="hint">We collect your email, country, project answers and numbers to run the test and follow up. If you click the full-plan offer, we log that interest with your project. No body photos or pattern files. Submissions go to the organizer via FormSubmit and will be deleted after the test. Your plan is also saved in this browser. Questions or deletion requests: <a href="mailto:nguyenlequan02@gmail.com">nguyenlequan02@gmail.com</a>.</p>
+            <p id="privacy" class="hint">We collect your email, country, project answers and numbers to run the test and follow up. If you click the full-plan offer, we log that interest with your project. No body photos or pattern files. Fit-test submissions go to the organizer via FormSubmit and will be deleted after the test. Your plan is also saved in this browser. Questions or deletion requests: <a href="mailto:nguyenlequan02@gmail.com">nguyenlequan02@gmail.com</a>.</p>
             <label class="check"><input name="adult" type="checkbox" required> <span>I confirm I’m 18 or older.</span></label>
             <label class="check"><input name="consent" type="checkbox" required aria-describedby="privacy"> <span>I agree to share these details and be contacted about this fit test.</span></label>
           </fieldset>
@@ -194,7 +194,8 @@
       <p id="full-plan-description">The $7 plan will cover the whole garment. No payment was taken. Leave your email if you’d like a launch update.</p>
       <form id="full-plan-signup" method="post">
         <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-        <label class="check"><input name="consent" type="checkbox" required> <span>Email me when the full plan is available.</span></label>
+        <label class="check"><input name="consent" type="checkbox" aria-describedby="launch-privacy" required> <span>Email me when the full plan is available.</span></label>
+        <p id="launch-privacy" class="hint">We keep your launch-email opt-in only until we send the launch email, then delete it. You can <a href="mailto:nguyenlequan02@gmail.com?subject=Full%20plan%20launch%20opt-out">email us to opt out</a> anytime.</p>
         <button class="button" type="submit">Notify me <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></button>
       </form>
       <p id="full-plan-status" class="hint" role="status" tabindex="-1" hidden></p>
