@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3ff">
+  <title>Sleeve Fit Lab · Design system</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="icons.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <a class="wordmark" href="./"><span class="brand-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-loop"/></svg></span> Sleeve Fit Lab</a>
+    </div>
+  </header>
+  <main class="wrap showcase" aria-labelledby="showcase-title">
+    <h1 id="showcase-title">Design system</h1>
+    <p class="intro">Soft layers, clear numbers, and icons drawn for crochet.</p>
+
+    <section class="card" aria-labelledby="tokens">
+      <h2 id="tokens">Foundations</h2>
+      <ul class="showcase-grid swatches">
+        <li><span class="color-sample" style="--swatch:var(--paper)"></span>paper</li>
+        <li><span class="color-sample" style="--swatch:var(--surface)"></span>surface</li>
+        <li><span class="color-sample" style="--swatch:var(--ink)"></span>ink</li>
+        <li><span class="color-sample" style="--swatch:var(--panel)"></span>panel</li>
+        <li><span class="color-sample" style="--swatch:var(--accent)"></span>accent</li>
+        <li><span class="color-sample" style="--swatch:var(--clay)"></span>clay</li>
+      </ul>
+      <dl class="token-list">
+        <div><dt>Type</dt><dd>Urbanist for copy; <span class="numeric">DM Mono 012345</span> for counts.</dd></div>
+        <div><dt>Spacing</dt><dd>4, 8, 12, 16 and 24 px.</dd></div>
+        <div><dt>Radius</dt><dd>Small fields, medium controls, large panels, pill chips.</dd></div>
+        <div><dt>Motion</dt><dd>160 ms controls, 480 ms entrance; off for reduced motion.</dd></div>
+      </dl>
+      <ul class="showcase-grid elevation">
+        <li style="--example-shadow:var(--shadow-1)">01 · Control</li>
+        <li style="--example-shadow:var(--shadow-2)">02 · Card</li>
+        <li style="--example-shadow:var(--shadow-3)">03 · Demo</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="components">
+      <h2 id="components">Components</h2>
+      <div class="actions">
+        <button class="button" type="button">Primary <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></button>
+        <button class="button secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-print"/></svg> Secondary</button>
+        <span class="chip">Free fit test</span>
+      </div>
+      <div class="fields">
+        <label>Stitches per 10 cm<input type="number" value="17"></label>
+        <label>Gauge slider<input type="range" min="12" max="24" value="17"></label>
+      </div>
+      <table class="showcase-table">
+        <caption>Result table</caption>
+        <thead><tr><th scope="col">Opening</th><th scope="col">Stitches</th><th scope="col">Around</th></tr></thead>
+        <tbody><tr><th scope="row">Cuff</th><td>34</td><td>20 cm</td></tr><tr><th scope="row">Armhole</th><td>64</td><td>37.6 cm</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="card" aria-labelledby="icons">
+      <h2 id="icons">Product icons</h2>
+      <ul class="showcase-grid icon-library">
+        <li><span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-loop"/></svg></span>Loop</li>
+        <li><span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-swatch"/></svg></span>Swatch</li>
+        <li><span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-sleeve"/></svg></span>Sleeve</li>
+        <li><span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-fit"/></svg></span>Fit check</li>
+        <li><span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></span>Arrow</li>
+        <li><span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-link"/></svg></span>Plan link</li>
+        <li><span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-print"/></svg></span>Print</li>
+        <li><span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-full"/></svg></span>Full plan</li>
+        <li><span class="icon-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"/></svg></span>Close</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
