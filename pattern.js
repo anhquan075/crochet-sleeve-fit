@@ -48,17 +48,22 @@
       if (gauge[2]) out.gaugeRows = Number((value(gauge[2]) * factor).toFixed(3));
     }
     for (const [key, label] of [["cuff", "cuff|wrist"], ["arm", "upper[ -]arm|armhole"], ["length", "sleeve length|length"]]) {
-      const prefix = "\\b(?:" + label + ")\\s*(?:circumference|width|measures|around)?\\s*[:=–-]?\\s*(?=[(\\d¼½¾])";
-      const line = source.match(new RegExp(prefix + "([^;\\n]+)", "i"))?.[1]
+      const prefix = "\\b(?:" + label + ")\\s*(circumference|width|measures|around)?\\s*[:=–-]?\\s*(?=[(\\d¼½¾])";
+      const labelled = source.match(new RegExp(prefix + "([^;\\n]+)", "i"));
+      const line = labelled?.[2]
         .split(/(?:\.\s|,\s(?=[a-z])|\b(?:cuff|wrist|upper[ -]arm|armhole|(?:sleeve )?length|total|repeat)\s*:)/i)[0]
+        .split(/\b(?:fits?|wrist|(?:upper[ -])?arm|body)\b/i)[0]
         .replace(/^\(\s*/, "");
       if (!line) continue;
       const size = number + "\\s*" + unit;
       const span = number + "(?:\\s*" + unit + ")?\\s*(?:[-–—]|\\bto\\b)\\s*" + size;
       const circumference = "\\s*(?:in\\s+)?(?:circumference|around)\\b";
-      const explicit = key !== "length" && line.match(new RegExp(size + circumference, "i"));
+      const leading = line.match(new RegExp("^" + size, "i"));
+      const labelledCircumference = /^(?:circumference|around)$/i.test(labelled[1]);
+      const explicit = key !== "length" && ((labelledCircumference && leading) ||
+        line.match(new RegExp(size + circumference, "i")));
       const explicitRange = key !== "length" && new RegExp(span + circumference, "i").test(line);
-      const measure = explicit || line.match(new RegExp(size, "i"));
+      const measure = explicit || leading;
       const range = explicitRange || (!explicit && new RegExp("^" + span, "i").test(line));
       if (range) ranges.push(key);
       const dimension = explicit || measure?.index === 0;
